@@ -1,0 +1,1489 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\raggedbottom
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem*{problem}{Problem}
+
+\newcommand{\leandecl}[2]{\texttt{#1} (\texttt{\#L#2})}
+
+\title[Additive Characters from Coarse Quotient Maps]{Additive Characters and Reduced GNS Cohomology of Coarse Quotient Maps on Amenable Groups}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 20F65, 43A07; Secondary 20J06, 46L89, 51F30}
+\keywords{Coarse quotient map, amenable group, extremal invariant mean, GNS representation, reduced first cohomology, additive character, lamplighter group, wreath product, infinite dihedral group, quadratic growth}
+
+\begin{document}
+
+\begin{abstract}
+We resolve in the negative both parts of a question posed by Narutaka Ozawa
+(MathOverflow question 474505, July~5, 2024) on whether every coarse quotient
+map $q : G \to \mathbb{R}$ on a finitely generated amenable group $G$ with
+bounded $1$-cocycle $\sigma : G \to \ell^\infty(G)$,
+$\sigma(s)(x) = q(x) - q(s^{-1} x)$, and every extremal left-invariant mean
+$\nu$ on $\ell^\infty(G)$ must induce (1) a nonzero class in the reduced first
+cohomology $\overline{H}^1(G, L^2(\nu))$ of the Gelfand--Naimark--Segal (GNS)
+orthogonal representation and (2) a nonzero additive character
+$\nu \circ \sigma : G \to \mathbb{R}$. On the $2$-generated metabelian amenable
+lamplighter group $G = (\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}$, a
+drift-toward-zero Bass--Serre folding map yields a surjective $1$-Lipschitz
+coarse quotient map $q : G \to \mathbb{Z} \subset \mathbb{R}$ for the
+right-invariant word metric whose cocycle is nontrivial in
+$H^1(G, \ell^\infty(G))$ yet becomes an exact $1$-coboundary
+$\sigma(s) = \xi - s \cdot \xi$ in $L^2(\nu)$ (with unique zero-mean primitive
+of norm $\|\xi\| = 2$, $\|\sigma(t)\|^2 = 8/9$, and $\nu \circ \sigma = 0$,
+despite $\mathrm{Hom}(G, \mathbb{R}) \neq 0$) for an extremal left-invariant
+mean $\nu$. Coupling two independent lamp layers produces simultaneous left- and
+right-word-metric counterexamples on
+$(\mathbb{Z}/3\mathbb{Z} \times \mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}$ and on
+the torsion-free wreath product $(\mathbb{Z} \times \mathbb{Z}) \wr \mathbb{Z}$.
+We also derive the exact stationary fiber law and three-phase trichotomy of all
+extremal left-invariant means on $((\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}, q)$
+with all three phases nonempty, establish a universal separation of (1) and (2)
+on the virtually abelian group $D_\infty \times D_\infty$ (where
+$\nu \circ \sigma = 0$ while $[\sigma] \neq 0$ in $\overline{H}^1(G, L^2(\nu))$
+for every left-invariant mean $\nu$), and prove three positive converses:
+nonvanishing of unreduced cohomology $H^1(G, L^2(\nu))$ for all finitely
+generated groups of at most quadratic growth and all invariant means, existence
+of an extremal invariant mean with $\nu \circ \sigma \neq 0$ for all finitely
+generated commutative groups, and nonvanishing $(\nu \circ \sigma)(1) \neq 0$
+for all invariant means when $G = \mathbb{Z}$. All results are formally verified
+in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Problem Statement}\label{sec:intro}
+
+\subsection{Background and formulation of the problem}
+
+Coarse quotient maps were introduced by Bates, Johnson, Lindenstrauss, Preiss, and Schechtman
+\cite{BJLPS99} as the large-scale counterparts of uniform quotient maps in nonlinear functional analysis,
+and studied systematically in the setting of metric and coarse geometry by Roe \cite{Roe03}, Zhang
+\cite{Zha15}, and Ozawa \cite{Oza21}. Given a metric space $(X, d)$, a map $q : X \to \mathbb{R}$ is a
+\emph{coarse quotient map} if there exists a constant $K > 0$ such that for every $R > 0$ one can find
+$T > 0$ satisfying, uniformly over all basepoints $x \in X$:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{(Uniform bornological bound)} for all $y \in X$ with $d(x, y) \le R$, one has
+$|q(y) - q(x)| \le T$;
+\item \emph{(Uniform large-scale co-Lipschitz / openness condition)} for all $r \in \mathbb{R}$ with
+$|r - q(x)| \le R$, there exists $y \in X$ with $d(x, y) \le T$ and $|r - q(y)| \le K$.
+\end{enumerate}
+
+Note that (2) holds in particular whenever $B_{\mathbb{R}}(q(x), R) \subseteq N_K(q(B_X(x, T)))$
+with a fixed defect $K > 0$; in the language of \cite{BJLPS99} and \cite{Zha15}, this is the standard
+$K$-coarse quotient condition (every coarse quotient map is automatically coarsely surjective onto
+$\mathbb{R}$).
+
+Let $G$ be a finitely generated amenable group \cite{VN29,Fol55,Day57}, equipped with a finite
+symmetric generating set $S = S^{-1}$ (meaning $\langle S \rangle = G$). Denote by $|g|_S =
+\min\{n \in \mathbb{N} : g = s_1 \cdots s_n,\ s_i \in S\}$ the word length on $G$, and consider
+both standard word metrics on $G$:
+\[
+d_L(x, y) = |x^{-1} y|_S, \qquad d_R(x, y) = |y x^{-1}|_S.
+\]
+Let $\ell^\infty(G)$ be the real Banach algebra of bounded functions $f : G \to \mathbb{R}$ under
+the supremum norm $\|f\|_\infty = \sup_{x \in G} |f(x)|$, equipped with the left regular
+translation action $(s \cdot f)(x) = f(s^{-1} x)$. A linear functional $\nu : \ell^\infty(G) \to
+\mathbb{R}$ is a \emph{left-invariant mean} if $\nu(f) \ge 0$ whenever $f \ge 0$ pointwise,
+$\nu(\mathbf{1}) = 1$, and $\nu(s \cdot f) = \nu(f)$ for all $s \in G$ and $f \in \ell^\infty(G)$.
+The set $\mathcal{M}(G)$ of all left-invariant means is a nonempty weak-$*$ compact convex subset
+of $\ell^\infty(G)^*$, so by the Krein--Milman theorem \cite{KM40} its set $\mathrm{ext}\,\mathcal{M}(G)$
+of extreme points (\emph{extremal left-invariant means}) is nonempty.
+
+Given a map $q : G \to \mathbb{R}$ such that for every $s \in G$ the displacement function
+\[
+\sigma(s)(x) = q(x) - q(s^{-1} x)
+\]
+is bounded on $G$, the assignment $\sigma : G \to \ell^\infty(G)$ satisfies the $1$-cocycle
+identity
+\[
+\sigma(s t) = \sigma(s) + s \cdot \sigma(t) \qquad (s, t \in G).
+\]
+Notice that under $d_R$, one has $d_R(s^{-1} x, x) = |s|_S$, so the bornological bound for \texttt{IsCoarseQuotient} under $d_R$ automatically implies $\sigma(s) \in \ell^\infty(G)$ for every
+$s \in G$; under $d_L$, boundedness of $\sigma(s)$ for each $s \in G$ is an additional hypothesis
+(automatic when $G$ is abelian, where $d_L = d_R$, and satisfied explicitly by all of our
+simultaneous left/right constructions).
+
+Every left-invariant mean $\nu \in \mathcal{M}(G)$ induces a Gelfand--Naimark--Segal (GNS) real
+Hilbert space $L^2(\nu)$, obtained by separating and completing $\ell^\infty(G)$ with respect to
+the positive semidefinite bilinear form $\langle f, g \rangle_\nu = \nu(f g)$, together with a
+canonical linear map $\iota_\nu : \ell^\infty(G) \to L^2(\nu)$ with dense range and an orthogonal
+representation $\pi_\nu : G \to \mathrm{O}(L^2(\nu))$ characterized by $\pi_\nu(s)(\iota_\nu(f)) =
+\iota_\nu(s \cdot f)$. Composing $\sigma$ with $\iota_\nu$ yields an orthogonal $1$-cocycle
+$\iota_\nu \circ \sigma \in Z^1(G, L^2(\nu))$, studied in the harmonic-analytic approach of Shalom
+\cite{Sha04} and Bekka--de la Harpe--Valette \cite{BHV08} to reduced $1$-cohomology of amenable groups:
+
+\begin{itemize}[leftmargin=1.8em]
+\item The space of \emph{$1$-coboundaries} is $B^1(G, L^2(\nu)) = \{s \mapsto \xi - \pi_\nu(s)\xi :
+  \xi \in L^2(\nu)\}$, and the \emph{unreduced first cohomology} is $H^1(G, L^2(\nu)) =
+  Z^1(G, L^2(\nu)) / B^1(G, L^2(\nu))$.
+\item Endowing $Z^1(G, L^2(\nu))$ with the topology of pointwise (equivalently, compact-open on
+discrete $G$) convergence, the \emph{reduced first cohomology} is $\overline{H}^1(G, L^2(\nu)) =
+  Z^1(G, L^2(\nu)) / \overline{B^1(G, L^2(\nu))}$. Thus $[\iota_\nu \circ \sigma] = 0$ in
+$\overline{H}^1(G, L^2(\nu))$ if and only if for every finite subset $F \subseteq G$ and every
+$\varepsilon > 0$, there exists $\xi \in L^2(\nu)$ with $\|\iota_\nu(\sigma(s)) - (\xi -
+  \pi_\nu(s)\xi)\| < \varepsilon$ for all $s \in F$.
+\item Pairing $\sigma$ directly with $\nu$ yields the map $\nu \circ \sigma : G \to \mathbb{R}$,
+$(\nu \circ \sigma)(s) = \nu(\sigma(s)) = \langle \iota_\nu(\sigma(s)), \iota_\nu(\mathbf{1})
+  \rangle_\nu$, which by left invariance of $\nu$ is an additive character:
+\[
+  (\nu \circ \sigma)(s t) = \nu(\sigma(s)) + \nu(s \cdot \sigma(t))
+  = (\nu \circ \sigma)(s) + (\nu \circ \sigma)(t).
+  \]
+\end{itemize}
+
+Because $\iota_\nu(\mathbf{1})$ is a $\pi_\nu(G)$-fixed unit vector, the one-dimensional trivial
+subrepresentation $\mathbb{R}\,\iota_\nu(\mathbf{1}) \subseteq L^2(\nu)$ is orthogonal to every
+$1$-coboundary, so $\nu \circ \sigma \neq 0$ immediately forces $[\iota_\nu \circ \sigma] \neq 0$
+in $\overline{H}^1(G, L^2(\nu))$. Motivated by Shalom's theorem \cite{Sha04} extracting nonzero reduced
+cohomology and additive characters from quasi-isometries of amenable groups, Narutaka Ozawa posed
+the following problem in \cite{Oza24}:
+
+\begin{problem}[{Ozawa \cite{Oza24}}]\label{prob:ozawa}
+Let $G$ be a finitely generated amenable group and let $q : G \to \mathbb{R}$ be a coarse
+quotient map whose associated $1$-cocycle $\sigma : G \to \ell^\infty(G)$,
+$\sigma(s)(x) = q(x) - q(s^{-1} x)$, is bounded. Let $\nu$ be an extremal left-invariant mean
+on $\ell^\infty(G)$, with induced GNS orthogonal representation on $L^2(\nu)$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Determine whether $\sigma$ necessarily defines a nonzero class in the reduced first
+cohomology $\overline{H}^1(G, L^2(\nu))$.
+\item Determine whether the additive character $\nu \circ \sigma : G \to \mathbb{R}$ is
+necessarily nonzero (yielding in particular a nonzero homomorphism $G \to \mathbb{R}$).
+\end{enumerate}
+\end{problem}
+
+\subsection{Summary of main results}
+
+We give a complete negative solution to both (1) and (2) under every reading of the problem---for
+both the left-invariant word metric $d_L$ and the right-invariant word metric $d_R$ (simultaneously
+by a single map), in both unreduced cohomology $H^1(G, L^2(\nu))$ and reduced cohomology
+$\overline{H}^1(G, L^2(\nu))$, for groups with $\mathrm{Hom}(G, \mathbb{R}) \neq 0$, and for
+torsion-free metabelian amenable groups---and complement the counterexamples with an exact
+classification of extremal means on the lamplighter model, a universal separation of (1) from (2)
+on $D_\infty \times D_\infty$, and three sharp positive converses identifying the geometric and
+algebraic boundary where (1) and (2) hold.
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \textbf{GNS foundations and character-to-cohomology bound (Theorems 2.1 and 2.2).} For every discrete
+group $G$ and every $\nu \in \mathcal{M}(G)$, a complete real Hilbert space GNS realization
+$L^2(\nu)$ exists, is unique up to a $G$-equivariant surjective linear isometry intertwining the
+embeddings, and determines both $H^1$-vanishing and $\overline{H}^1$-vanishing independently of
+the chosen model (\texttt{gnsRepresentation\_nonempty\_and\_unique}). Furthermore, $\nu \circ \sigma$ is
+additive and satisfies the sharp projection bound $|(\nu \circ \sigma)(s)| \le
+   \|\iota_\nu(\sigma(s)) - (\xi - \pi_\nu(s)\xi)\|$ for all $s \in G$ and $\xi \in L^2(\nu)$, so
+$\nu \circ \sigma \neq 0$ implies $[\iota_\nu \circ \sigma] \neq 0$ in
+$\overline{H}^1(G, L^2(\nu))$ (\texttt{character\_nonzero\_implies\_reduced\_nonzero}).
+\item \textbf{Primary $2$-generated lamplighter counterexample (Theorem 3.4).} On the $2$-generated
+metabelian amenable lamplighter group $G = (\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}$ with
+symmetric generating set $S = \{a, a^{-1}, t, t^{-1}\}$, the Bass--Serre drift-toward-zero
+folding map $q : G \to \mathbb{Z} \subset \mathbb{R}$ is surjective and a coarse quotient map
+for $d_R$ (with $1$-Lipschitz constant $1$ and defect $K = 1$), its cocycle $\sigma$ is not an
+$\ell^\infty(G)$-coboundary, and $\mathrm{Hom}(G, \mathbb{R}) \cong \mathbb{R} \neq 0$; yet
+there exists $\nu \in \mathrm{ext}\,\mathcal{M}(G)$ such that $\nu \circ \sigma \equiv 0$,
+$\|\iota_\nu(\sigma(t))\|^2 = 8/9$, and $\iota_\nu(\sigma(s)) = \xi - \pi_\nu(s)\xi$ holds
+\emph{exactly} for all $s \in G$ with $\langle \xi, \iota_\nu(\mathbf{1}) \rangle_\nu = 0$ and
+$\|\xi\| = 2$, so $[\iota_\nu \circ \sigma] = 0$ in both $H^1(G, L^2(\nu))$ and
+$\overline{H}^1(G, L^2(\nu))$ (\texttt{mathoverflow\_474505}).
+\item \textbf{Exact stationary fiber law and three-phase extremal trichotomy (Theorem 4.1).} Every
+$\nu \in \mathcal{M}((\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z})$ satisfies the exact birth--death
+stationary law $\nu(\mathbf{1}_{q = m}) = 2^{-|m|} p_0$ ($m \in \mathbb{Z}$, $p_0 =
+   \nu(\mathbf{1}_{q = 0})$), tail decomposition $\nu(\mathbf{1}_{q > M}) = r_+ + 2^{-M} p_0$ and
+$\nu(\mathbf{1}_{q < -M}) = r_- + 2^{-M} p_0$ ($M \in \mathbb{N}$), three-component mass
+conservation $3 p_0 + r_+ + r_- = 1$ with $p_0, r_+, r_- \ge 0$, and character formulas
+$(\nu \circ \sigma)(a) = 0$ and $(\nu \circ \sigma)(t) = (r_+ - r_-)/3$. Every \emph{extremal} mean
+$\nu \in \mathrm{ext}\,\mathcal{M}(G)$ falls into one of three pure phases, and all three phases
+contain extremal means (\texttt{lamplighter\_invariantMean\_law\_and\_trichotomy}):
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Tight phase:} $(p_0, r_+, r_-) = (1/3, 0, 0)$, $(\nu \circ \sigma)(t) = 0$, and
+$[\iota_\nu \circ \sigma] = 0$ in $H^1(G, L^2(\nu))$;
+\item \emph{Positive escape phase:} $(p_0, r_+, r_-) = (0, 1, 0)$, $(\nu \circ \sigma)(t) = +1/3$, and
+$[\iota_\nu \circ \sigma] \neq 0$ in $\overline{H}^1(G, L^2(\nu))$;
+\item \emph{Negative escape phase:} $(p_0, r_+, r_-) = (0, 0, 1)$, $(\nu \circ \sigma)(t) = -1/3$, and
+$[\iota_\nu \circ \sigma] \neq 0$ in $\overline{H}^1(G, L^2(\nu))$.
+\end{itemize}
+\item \textbf{Simultaneous left/right word-metric and torsion-free counterexamples (Theorems 5.1, 5.2, and
+5.3).} On $G = (A \times A) \wr \mathbb{Z}$ with a surjective homomorphism $\pi : A \to
+   \mathbb{Z}/3\mathbb{Z}$, the two-layer map $Q(f_1, f_2, k) = z_0(\pi \circ f_1) +
+   z_k(\pi \circ f_2)$ is \emph{simultaneously} a coarse quotient map for $d_L$ and for $d_R$, has
+uniformly bounded cocycle $|\sigma_Q(s)(x)| \le 2\,|s|_S$, is nontrivial in $H^1(G, \ell^\infty(G))$,
+and admits $\nu \in \mathrm{ext}\,\mathcal{M}(G)$ with $\nu \circ \sigma_Q \equiv 0$,
+$\|\iota_\nu(\sigma_Q(t))\|^2 = 8/9$, and $[\iota_\nu \circ \sigma_Q] = 0$ in both
+$H^1(G, L^2(\nu))$ and $\overline{H}^1(G, L^2(\nu))$. Taking $A = \mathbb{Z}/3\mathbb{Z}$ gives
+\texttt{mathoverflow\_474505\_simultaneous\_left\_right} and the simultaneous universal negation
+\texttt{not\_mathoverflow\_474505}; taking $A = \mathbb{Z}$ gives the torsion-free counterexample
+\texttt{mathoverflow\_474505\_torsionFree}.
+\item \textbf{Universal separation on $D_\infty \times D_\infty$ (Theorem 6.1).} On the virtually abelian
+group $G = D_\infty \times D_\infty$ of quadratic growth, $q((m, \varepsilon_1),
+   (n, \varepsilon_2)) = |m| - |n|$ is simultaneously a coarse quotient map for $d_L$ and $d_R$
+with bounded cocycle, and for \emph{every} $\nu \in \mathcal{M}(G)$ (in particular, every extremal
+mean) one has $\nu \circ \sigma \equiv 0$ (since $G$ is generated by involutions) while
+$[\iota_\nu \circ \sigma] \neq 0$ in $\overline{H}^1(G, L^2(\nu))$
+(\texttt{dihedralProd\_universal\_separation}). Note that the second factor produces a signed folding map
+onto all of $\mathbb{R}$, eliminating the half-line obstruction of $D_\infty$ alone.
+\item \textbf{Sharp positive converses: quadratic growth, commutative groups, and $\mathbb{Z}$ (Theorems
+7.1, 7.2, and 7.3).}
+\begin{itemize}[leftmargin=1.8em]
+\item If $G$ has at most quadratic word-ball growth $|B_S(r)| \le C(r + 1)^2$, then for every $d_R$
+coarse quotient map $q : G \to \mathbb{R}$ and \emph{every} $\nu \in \mathcal{M}(G)$, the cocycle
+$\iota_\nu \circ \sigma$ never vanishes in unreduced cohomology $H^1(G, L^2(\nu))$
+(\texttt{quadraticGrowth\_unreduced\_cohomology\_nonzero}). This explains why the unreduced coboundary
+phenomenon of Theorems 3.4, 5.1, and 5.2 necessarily uses an exponential-growth group.
+\item If $G$ is a finitely generated commutative group and $q : G \to \mathbb{R}$ is any coarse
+quotient map, then $G$ is amenable, $\sigma$ is bounded, and there \emph{exists} $\nu \in
+     \mathrm{ext}\,\mathcal{M}(G)$ with $\nu \circ \sigma \neq 0$ (witnessed on a generator
+$s \in S$) and $[\iota_\nu \circ \sigma] \neq 0$ in $\overline{H}^1(G, L^2(\nu))$
+(\texttt{abelian\_exists\_extremal\_character\_nonzero}).
+\item If $G = \mathbb{Z}$ with $S = \{\pm 1\}$ and $q : \mathbb{Z} \to \mathbb{R}$ is any coarse
+quotient map, then for \emph{every} invariant mean $\nu \in \mathcal{M}(\mathbb{Z})$ one has
+$(\nu \circ \sigma)(1) \neq 0$ and $[\iota_\nu \circ \sigma] \neq 0$ in
+$\overline{H}^1(\mathbb{Z}, L^2(\nu))$ (\texttt{int\_forall\_mean\_character\_nonzero}).
+\end{itemize}
+\end{enumerate}
+
+The physical mechanism behind our primary counterexample may be summarized in one sentence. The
+folding map $q(f, k) = z_0(f)$ records the height of a nearest-neighbor random walk on $\mathbb{Z}$
+driven by the lamp colors along the negative half-line $(-\infty, 0)$, with a one-unit restoring
+drift toward $0$ whenever a lamp has color $0$: under uniform i.i.d. lamps on long F{\o}lner windows,
+this Markov chain is positive recurrent with symmetric geometric stationary distribution
+$\mathbb{P}(z_0 = m) = \frac{1}{3} \cdot 2^{-|m|} \in \ell^2(\mathbb{Z})$, so $q$ itself belongs
+to $L^2(\nu)$ even though $q$ is unbounded and coarsely open onto $\mathbb{R}$, collapsing
+$\sigma(s)(x) = q(x) - q(s^{-1} x)$ into an exact $L^2(\nu)$-coboundary; by contrast, extreme means
+constructed from F{\o}lner distributions anchored deep in the positive or negative tail stay away from
+the restoring boundary at $0$ and still see the nonzero asymptotic drift $\pm 1/3$.
+
+\section{GNS Representations, Extremal Means, and the Character Inequality}\label{sec:gns}
+
+\subsection{Existence, uniqueness, and cohomological invariance of $L^2(\nu)$}
+
+Let $G$ be a discrete group (in an arbitrary universe a fixed universe) and $\nu \in \mathcal{M}(G)$. Set
+$\langle f, g \rangle_\nu = \nu(f g)$ for $f, g \in \ell^\infty(G)$, where $(f g)(x) = f(x) g(x)$
+(\texttt{pointwiseMul}). Positivity of $\nu$ gives $\langle f, f \rangle_\nu = \nu(f^2) \ge 0$ and the
+Cauchy--Schwarz inequality: for every $t \in \mathbb{R}$,
+$0 \le \nu((f + t g)^2) = \nu(f^2) + 2 t \nu(f g) + t^2 \nu(g^2)$, yielding
+$\nu(f g)^2 \le \nu(f^2)\,\nu(g^2)$. In particular,
+\[
+\mathcal{N}_\nu = \{f \in \ell^\infty(G) : \nu(f^2) = 0\}
+\]
+is a linear subspace of $\ell^\infty(G)$ satisfying $\nu(f g) = 0$ whenever $f \in \mathcal{N}_\nu$
+or $g \in \mathcal{N}_\nu$, and is $G$-invariant because $\nu((s \cdot f)^2) = \nu(s \cdot (f^2)) =
+\nu(f^2)$. The quotient $Q_\nu = \ell^\infty(G) / \mathcal{N}_\nu$ thereby inherits a genuine
+positive definite real inner product and a $G$-action by surjective linear isometries, and its
+uniform completion $H_\nu = \widehat{Q_\nu}$ (via \texttt{UniformSpace.Completion} in
+\texttt{Mathlib.Analysis.InnerProductSpace.Completion}) is a complete real Hilbert space equipped with the
+dense linear map $\iota_\nu : \ell^\infty(G) \to Q_\nu \hookrightarrow H_\nu$ and the uniformly
+extended orthogonal action $\pi_\nu : G \to (H_\nu \to_{\ell i} H_\nu)$.
+
+We axiomatize GNS realizations via the structure \texttt{GNSRepresentation} (packaging a real Hilbert space $H$, a dense linear map $\mathrm{embed} : \ell^\infty(G) \to H$ with $\langle \mathrm{embed}(f), \mathrm{embed}(g) \rangle = \nu(f g)$, and a linear-isometric action $\mathrm{act}$ of $G$ on $H$ with $\mathrm{act}(1) = \mathrm{id}$, $\mathrm{act}(s t) = \mathrm{act}(s) \circ \mathrm{act}(t)$, and $\mathrm{act}(s)(\mathrm{embed}(f)) = \mathrm{embed}(s \cdot f)$), so that no theorem depends on a particular construction of the completion.
+
+\begin{theorem}[\leandecl{gnsRepresentation\_nonempty\_and\_unique}{8266}]\label{thm:2_1}
+For every group $G$ and every
+left-invariant mean $\nu \in \mathcal{M}(G)$, the type of GNS realizations \texttt{GNSRepresentation} of $\nu$ is nonempty.
+Moreover, for any two GNS realizations $R_1, R_2$ of $\nu$, there exists a surjective real linear
+isometry $U : R_1.H \simeq_{\ell i} R_2.H$ such that $U(R_1.\mathrm{embed}(f)) =
+R_2.\mathrm{embed}(f)$ for all $f \in \ell^\infty(G)$ and $U(R_1.\mathrm{act}(s)\,\xi) =
+R_2.\mathrm{act}(s)(U\xi)$ for all $s \in G$ and $\xi \in R_1.H$; consequently, for every map
+$\sigma : G \to \ell^\infty(G)$, both \texttt{IsCoboundaryInGNS} and \texttt{IsReducedCoboundaryInGNS} for $\sigma$ are equivalent between $R_1$ and $R_2$.
+\end{theorem}
+
+\begin{proof}
+Existence is given by $H_\nu = \widehat{Q_\nu}$ above: $\pi_\nu(1) = \mathrm{id}$ and
+$\pi_\nu(s t) = \pi_\nu(s) \circ \pi_\nu(t)$ hold on the dense subspace $\iota_\nu(\ell^\infty(G))$
+and extend to $H_\nu$ by continuity in a Hausdorff space. For uniqueness, given $R_1, R_2$, both
+satisfy $\|R_i.\mathrm{embed}(f)\|^2 = \nu(f^2)$, so $R_1.\mathrm{embed}(f) =
+R_1.\mathrm{embed}(g)$ forces $\|R_2.\mathrm{embed}(f - g)\|^2 = \|R_1.\mathrm{embed}(f - g)\|^2 =
+0$ and hence a well-defined linear isometry $U_0 : \mathrm{range}(R_1.\mathrm{embed}) \to R_2.H$
+sending $R_1.\mathrm{embed}(f)$ to $R_2.\mathrm{embed}(f)$. Using completeness of $R_2.H$ and
+$R_1.H$ together with density of both ranges, $U_0$ and the symmetrically constructed inverse
+extend uniformly from their dense domains to mutually inverse linear isometries between $R_1.H$ and $R_2.H$;
+$G$-equivariance holds on the dense image of $R_1.\mathrm{embed}$ and extends by continuity.
+Transporting witnesses $\xi$ via $U$ and $U^{-1}$ immediately preserves exact and approximate
+$1$-coboundaries.
+\end{proof}
+
+\subsection{Additivity of $\nu \circ \sigma$ and projection onto the constant vector}
+
+\begin{theorem}[\leandecl{character\_nonzero\_implies\_reduced\_nonzero}{8287}]\label{thm:2_2}
+Let $G$ be a group, $\nu \in
+\mathcal{M}(G)$, $R$ a GNS realization of $\nu$, and $q : G \to \mathbb{R}$ a map with bounded
+cocycle $\sigma : G \to \ell^\infty(G)$. Then:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $(\nu \circ \sigma)(s t) = (\nu \circ \sigma)(s) + (\nu \circ \sigma)(t)$ for all $s, t \in G$;
+\item for all $s \in G$ and $\xi \in R.H$,
+\[
+   |(\nu \circ \sigma)(s)| \le \|R.\mathrm{embed}(\sigma(s)) - (\xi - R.\mathrm{act}(s)\,\xi)\|;
+   \]
+\item if there exists $s \in G$ with $(\nu \circ \sigma)(s) \neq 0$, then $\sigma$ is not a reduced
+$1$-coboundary in $R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Statement (1) follows from applying $\nu$ to $\sigma(s t) = \sigma(s) + s \cdot \sigma(t)$
+and using $\nu(s \cdot \sigma(t)) = \nu(\sigma(t))$. For (2), set $e = R.\mathrm{embed}(\mathbf{1})$.
+Then $\|e\|^2 = \nu(\mathbf{1} \cdot \mathbf{1}) = \nu(\mathbf{1}) = 1$, so $\|e\| = 1$, and
+$R.\mathrm{act}(s)\,e = R.\mathrm{embed}(s \cdot \mathbf{1}) = e$. By the real polarization
+identity, the linear isometry $R.\mathrm{act}(s)$ preserves inner products, whence
+\[
+\langle R.\mathrm{act}(s)\,\xi, e \rangle
+= \langle R.\mathrm{act}(s)\,\xi, R.\mathrm{act}(s)\,e \rangle
+= \langle \xi, e \rangle,
+\]
+and therefore $\langle \xi - R.\mathrm{act}(s)\,\xi, e \rangle = 0$. Since
+$\langle R.\mathrm{embed}(\sigma(s)), e \rangle = \nu(\sigma(s) \cdot \mathbf{1}) =
+(\nu \circ \sigma)(s)$, Cauchy--Schwarz gives
+\[
+|(\nu \circ \sigma)(s)|
+= |\langle R.\mathrm{embed}(\sigma(s)) - (\xi - R.\mathrm{act}(s)\,\xi), e \rangle|
+\le \|R.\mathrm{embed}(\sigma(s)) - (\xi - R.\mathrm{act}(s)\,\xi)\| \cdot \|e\|,
+\]
+which is (2) since $\|e\| = 1$. For (3), if $(\nu \circ \sigma)(s) \neq 0$, applying reduced
+coboundary vanishing to $F = \{s\}$ and $\varepsilon = |(\nu \circ \sigma)(s)| > 0$ contradicts
+(2).
+\end{proof}
+
+\subsection{Weak-$*$ compactness, Krein--Milman faces, and F{\o}lner cluster points}
+
+For any $\nu \in \mathcal{M}(G)$ and $f \in \ell^\infty(G)$, monotonicity against
+$\pm \|f\|_\infty \mathbf{1}$ gives $|\nu(f)| \le \|f\|_\infty$, so $\nu$ is automatically a
+continuous linear functional of operator norm $1$, embedding $\mathcal{M}(G)$ affinely into the
+real weak dual the weak-$*$ dual of \texttt{BoundedFunc}. For every closed affine sub-simplex
+\[
+\mathcal{K} = \{\mu \in \mathcal{M}(G) : \mu(h_i) = c_i \text{ for all } i \in I\}
+\]
+defined by a family of linear constraints (or even a single linear functional $\Lambda$ restricted
+to the maximizer face of a weak-$*$ compact convex subset of $\mathcal{M}(G)$):
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item The image of $\mathcal{M}(G)$ in the weak-$*$ dual of \texttt{BoundedFunc} lies inside the weak-$*$ compact
+closed unit dual ball (\texttt{WeakDual.isCompact\_polar} of radius $1$, a form of Banach--Alaoglu)
+and is cut out by intersections of closed pointwise half-spaces and hyperplanes, hence is
+compact and convex.
+\item Any sequence of finite probability distributions $(w_N)_{N \ge 0}$ on $G$ that is asymptotically
+left-invariant on a symmetric generating set $S$, in the sense that
+\[
+   \lim_{N \to \infty} \|s \cdot w_N - w_N\|_{\ell^1(G)} = 0 \qquad (\forall s \in S),
+   \]
+has a weak-$*$ cluster point $\mu_0 \in \mathcal{M}(G)$: each expectation functional
+$\mu_N(f) = \sum_{x \in G} w_N(x)\,f(x)$ lies in the closed unit ball of the weak dual, any
+cluster point $\mu_0$ satisfies $|\mu_0(s \cdot f) - \mu_0(f)| \le \limsup_{N \to \infty}
+   \|f\|_\infty \|s \cdot w_N - w_N\|_{\ell^1} = 0$ for all $s \in S$, and the stabilizer
+$\{g \in G : \forall f,\ \mu_0(g \cdot f) = \mu_0(f)\}$ is a subgroup containing $S$, hence
+equals $G$. In particular, for uniform averages over a F{\o}lner sequence $(F_N)$ \cite{Fol55},
+$\|s \cdot w_N - w_N\|_{\ell^1} = |s F_N \triangle F_N| / |F_N| \to 0$. Moreover, any
+continuous linear identity $\lim_{N \to \infty} \mu_N(h) = c$ passes directly to the cluster
+point $\mu_0(h) = c$ via \texttt{MapClusterPt.continuousAt\_comp}.
+\item Whenever $h \in \ell^\infty(G)$ attains a known sharp upper bound $c = \sup_{\mu \in
+   \mathcal{M}(G)} \mu(h)$ at some $\mu_0 \in \mathcal{M}(G)$, the slice
+$\mathcal{F} = \{\mu \in \mathcal{M}(G) : \mu(h) = c\}$ is a nonempty weak-$*$ compact exposed
+face of $\mathcal{M}(G)$: if $\mu = (1 - \lambda)\mu_1 + \lambda \mu_2 \in \mathcal{F}$ with
+$\mu_1, \mu_2 \in \mathcal{M}(G)$ and $\lambda \in (0, 1)$, then $\mu_1(h) \le c$ and
+$\mu_2(h) \le c$ force $\mu_1(h) = \mu_2(h) = c$. By the Krein--Milman theorem \cite{KM40}
+(\texttt{IsCompact.extremePoints\_nonempty} in a locally convex Hausdorff space), $\mathcal{F}$ has
+an extreme point $\nu$, and transitivity of extreme points on faces gives
+$\nu \in \mathrm{ext}\,\mathcal{M}(G)$ with $\nu(h) = c$.
+\end{enumerate}
+
+This exposed-face Krein--Milman principle is our general machine for upgrading F{\o}lner-limit means
+with prescribed statistics to \emph{genuinely extremal} left-invariant means.
+
+\section{The Lamplighter Folding Automaton and Primary Disproof}\label{sec:lamp}
+
+\subsection{The drift-toward-zero Bass--Serre folding map on $(\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}$}
+
+Consider the restricted wreath product
+\[
+G = (\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}
+= \Bigl(\bigoplus_{j \in \mathbb{Z}} \mathbb{Z}/3\mathbb{Z}\Bigr) \rtimes \mathbb{Z},
+\]
+formalized as \texttt{Lamplighter} with elements $(f, k)$ where $f : \mathbb{Z} \to_0 \mathbb{Z}/3\mathbb{Z}$
+is finitely supported and $k \in \mathbb{Z}$, and group law
+\[
+(g, \ell) \cdot (f, k) = (g + \tau_\ell f, \ell + k), \qquad
+(\tau_\ell f)(j) = f(j - \ell), \qquad
+(f, k)^{-1} = (-\tau_{-k} f, -k).
+\]
+Let $a = (\delta_0, 0)$ (\texttt{lampFlip}, of order $3$) and $t = (0, 1)$ (\texttt{lampShift}, of infinite
+order), and set $S = \{a, a^{-1}, t, t^{-1}\}$. Since $t^j a^r t^{-j} = (r\,\delta_j, 0)$, the
+finite symmetric set $S$ generates $G$ (checked by induction on $|\mathrm{supp}(f)|$). Observe the
+action of the inverse generators on the left:
+\[
+a^{\pm 1} \cdot (f, k) = (f \pm \delta_0, k), \qquad
+t^{-1} \cdot (f, k) = (\tau_{-1} f, k - 1), \qquad
+t \cdot (f, k) = (\tau_1 f, k + 1).
+\]
+
+Define the \emph{drift-toward-zero transition function} $\Phi : \mathbb{Z} \times
+(\mathbb{Z}/3\mathbb{Z}) \to \mathbb{Z}$ (\texttt{driftStep}) by
+\[
+\Phi(z, b) = \begin{cases}
+z + 1 & \text{if } b = 1, \\
+z - 1 & \text{if } b = 2, \\
+z - 1 & \text{if } b = 0 \text{ and } z > 0, \\
+z + 1 & \text{if } b = 0 \text{ and } z < 0, \\
+0 & \text{if } b = 0 \text{ and } z = 0.
+\end{cases}
+\]
+Three elementary properties of $\Phi$ govern the entire construction:
+
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{(Unit step)} $|\Phi(z, b) - z| \le 1$ for all $z \in \mathbb{Z}$ and $b \in \mathbb{Z}/3\mathbb{Z}$.
+\item \emph{(Zero fixed point)} $\Phi(0, 0) = 0$.
+\item \emph{(Monotonicity and order-preserving contraction)} If $z_1 \le z_2$, then $\Phi(z_1, b) \le
+  \Phi(z_2, b)$ and $0 \le \Phi(z_2, b) - \Phi(z_1, b) \le z_2 - z_1$; consequently
+$|\Phi(z_1, b) - \Phi(z_2, b)| \le |z_1 - z_2|$ for all $z_1, z_2, b$. (When $b \in \{1, 2\}$,
+$\Phi(\cdot, b)$ is a translation by $\pm 1$; when $b = 0$ and $z_1 < z_2$, case analysis on the
+signs of $z_1, z_2$ gives $0 \le \Phi(z_2, 0) - \Phi(z_1, 0) \le z_2 - z_1$, with strict
+decrease whenever $z_1 \le 0 < z_2$ or $z_1 < 0 \le z_2$.)
+\end{itemize}
+
+For every finitely supported configuration $f : \mathbb{Z} \to_0 \mathbb{Z}/3\mathbb{Z}$ and every
+$m \in \mathbb{Z}$, choose any integer $L \ge 0$ such that $\mathrm{supp}(f) \cap (-\infty, m)
+\subseteq [m - L, m)$ (canonically, $L = \max_{j \in \mathrm{supp}(f)} \max(m - j, 0)$,
+\texttt{supportDepth}), and define the iterated fold $z_m(f) \in \mathbb{Z}$ (\texttt{driftFoldAt f m}) by
+setting $w_{m - L} = 0$ and $w_{j + 1} = \Phi(w_j, f(j))$ for $m - L \le j < m$, with
+$z_m(f) = w_m$. Because $\Phi(0, 0) = 0$, prepending any additional zero entries below $m - L$
+leaves $w_m$ unchanged, so $z_m(f)$ is independent of the choice of $L$ and satisfies the three
+fundamental structural identities:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{(One-step recursion)} $z_{m + 1}(f) = \Phi(z_m(f), f(m))$ for all $m \in \mathbb{Z}$.
+\item \emph{(Locality below $m$)} If $f(j) = g(j)$ for all $j < m$, then $z_m(f) = z_m(g)$. In particular,
+$z_0(f \pm \delta_0) = z_0(f)$.
+\item \emph{(Translation covariance)} $z_{m + \ell}(\tau_\ell f) = z_m(f)$ for all $m, \ell \in \mathbb{Z}$.
+In particular, $z_0(\tau_{-1} f) = z_1(f) = \Phi(z_0(f), f(0))$ and
+$z_0(\tau_1 f) = z_{-1}(f)$.
+\end{enumerate}
+
+Define the integer- and real-valued maps (\texttt{lampQuotientInt}, \texttt{lampQuotient}) by
+\[
+q_{\mathbb{Z}}(f, k) = z_0(f), \qquad q(f, k) = (z_0(f) : \mathbb{R}).
+\]
+
+\subsection{Verification of the coarse quotient property and $\ell^\infty$-nontriviality}
+
+\begin{lemma}[Exact generator cocycle and right-metric coarse quotient]\label{lem:3_1}
+The map $q : G \to
+\mathbb{R}$ is surjective onto $\mathbb{Z}$ and is a coarse quotient map for $d_R$ with $K = 1$
+and $T(R) = 2\lceil R \rceil + 2$. Its $1$-cocycle $\sigma(s)(x) = q(x) - q(s^{-1} x)$ is
+uniformly bounded by $|\sigma(s)(x)| \le |s|_S$ and satisfies, for $x = (f, k)$:
+\[
+\sigma(a)(x) = 0, \qquad
+\sigma(t)(f, k) = z_0(f) - \Phi(z_0(f), f(0)) = \begin{cases}
+-1 & \text{if } f(0) = 1, \\
++1 & \text{if } f(0) = 2, \\
++1 & \text{if } f(0) = 0 \text{ and } z_0(f) > 0, \\
+-1 & \text{if } f(0) = 0 \text{ and } z_0(f) < 0, \\
+0 & \text{if } f(0) = 0 \text{ and } z_0(f) = 0.
+\end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+For each generator $s \in S$ and $x = (f, k)$: if $s = a^{\pm 1}$, then $s x = (f \pm
+\delta_0, k)$ and $q_{\mathbb{Z}}(s x) = z_0(f \pm \delta_0) = z_0(f) = q_{\mathbb{Z}}(x)$ by
+locality; if $s = t^{-1}$, then $t^{-1} x = (\tau_{-1} f, k - 1)$ has $q_{\mathbb{Z}}(t^{-1} x) =
+z_1(f) = \Phi(z_0(f), f(0))$, which differs from $z_0(f)$ by at most $1$ and gives the displayed
+formula for $\sigma(t)(x) = q(x) - q(t^{-1} x)$; if $s = t$, then $|q_{\mathbb{Z}}(t x) -
+q_{\mathbb{Z}}(x)| = |q_{\mathbb{Z}}(t^{-1}(t x)) - q_{\mathbb{Z}}(t x)| \le 1$. By the triangle
+inequality along a shortest word for $y x^{-1}$, $|q(y) - q(x)| \le d_R(x, y)$ for all $x, y \in G$,
+giving both the bornological bound (with any $T \ge R$) and $|\sigma(s)(x)| \le |s|_S$.
+
+For large-scale openness, observe that for every $x = (f, k)$ we can force an arbitrary step
+$\varepsilon \in \{+1, -1\}$ in two left generator steps: choose $r \in \{0, 1, 2\}$ (represented
+by a word in $\{a, a^{-1}\}$ of length at most $1$) so that $f(0) + r \equiv 1 \pmod{3}$ when
+$\varepsilon = +1$ and $f(0) + r \equiv 2 \pmod{3}$ when $\varepsilon = -1$, and set
+$x' = t^{-1} a^r x$. Then $d_R(x, x') = |t^{-1} a^r|_S \le 2$, while
+\[
+q_{\mathbb{Z}}(x') = \Phi(z_0(f + r\,\delta_0), (f + r\,\delta_0)(0))
+= \Phi(z_0(f), f(0) + r) = z_0(f) + \varepsilon.
+\]
+Iterating $m$ times moves $q_{\mathbb{Z}}(x)$ to $q_{\mathbb{Z}}(x) \pm m$ at $d_R$-distance at
+most $2 m$. In particular, starting from $x = 1$ (where $q_{\mathbb{Z}}(1) = 0$) proves surjectivity
+onto $\mathbb{Z}$. For arbitrary $R > 0$, $x \in G$, and $r \in \mathbb{R}$ with $|r - q(x)| \le R$,
+let $n = \lfloor r \rfloor \in \mathbb{Z}$ and $m = |n - q_{\mathbb{Z}}(x)| \le \lceil R \rceil +
+1$; the iterated witness $y$ satisfies $q_{\mathbb{Z}}(y) = n$, $|r - q(y)| = r - \lfloor r \rfloor
+< 1 = K$, and $d_R(x, y) \le 2 m \le 2(\lceil R \rceil + 1) = T$.
+\end{proof}
+
+Moreover, $\sigma$ is \emph{not} a coboundary in $H^1(G, \ell^\infty(G))$: if there existed $u \in
+\ell^\infty(G)$ with $q(x) - q(s^{-1} x) = u(x) - u(s^{-1} x)$ for all $s, x \in G$, choosing
+$x = s$ would give $|q(s)| = |q(1) + u(s) - u(1)| \le 2 \|u\|_\infty$ for all $s \in G$,
+contradicting the surjectivity of $q_{\mathbb{Z}} : G \to \mathbb{Z}$ (specifically, choosing $s$
+with $q_{\mathbb{Z}}(s) = \lfloor 2 \|u\|_\infty \rfloor + 1$).
+
+\subsection{Stationary fiber law and extremal tight-phase mean}
+
+To construct invariant means and establish the exact fiber law, two complementary principles are
+used. First, \emph{for every} $\nu \in \mathcal{M}(G)$---without assuming $\nu$ comes from product
+measures---the generator invariance of $\nu$ forces the conditional distribution of $f(0)$ given
+$z_0(f)$ to be uniform on $\mathbb{Z}/3\mathbb{Z}$:
+
+\begin{lemma}[Exact stationary fiber law and mass balance for all $\nu \in \mathcal{M}(G)$]\label{lem:3_2}
+Let
+$\nu \in \mathcal{M}(G)$ and write $\mathbf{1}_{q = m}$, $\mathbf{1}_{q > M}$, $\mathbf{1}_{q < -M}
+\in \ell^\infty(G)$ for the fiber and tail indicators (\texttt{lampLevelInd}, \texttt{lampUpperTail},
+\texttt{lampLowerTail}), with $p_0 = \nu(\mathbf{1}_{q = 0})$. Then:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $\nu(\mathbf{1}_{q = m}) = 2^{-|m|} p_0$ for every $m \in \mathbb{Z}$;
+\item for every $M \in \mathbb{N}$, $\nu(\mathbf{1}_{q > M}) - 2^{-M} p_0 = r_+(\nu)$ and
+$\nu(\mathbf{1}_{q < -M}) - 2^{-M} p_0 = r_-(\nu)$ are independent of $M$, where $r_+(\nu) =
+   \inf_{M \in \mathbb{N}} \nu(\mathbf{1}_{q > M}) \ge 0$ and $r_-(\nu) = \inf_{M \in \mathbb{N}}
+   \nu(\mathbf{1}_{q < -M}) \ge 0$;
+\item $3 p_0 + r_+(\nu) + r_-(\nu) = 1$, and in particular $0 \le p_0 \le 1/3$;
+\item $(\nu \circ \sigma)(a) = 0$ and $(\nu \circ \sigma)(t) = (r_+(\nu) - r_-(\nu)) / 3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For any function $\psi : \mathbb{Z} \to \mathbb{R}$ yielding a bounded composition
+$\psi(z_0(f))$ and any $b \in \mathbb{Z}/3\mathbb{Z}$, set $F_{\psi, b}(f, k) = \psi(z_0(f))
+\mathbf{1}_{f(0) = b}$. Since $a^{-1}(f, k) = (f - \delta_0, k)$ preserves $z_0(f)$ and shifts
+$f(0)$ by $-1$, we have $a \cdot F_{\psi, b} = F_{\psi, b + 1}$. By $a$-invariance of $\nu$ and
+the partition $\sum_{b \in \mathbb{Z}/3\mathbb{Z}} F_{\psi, b} = \psi \circ q_{\mathbb{Z}}$, we
+obtain the exact one-third splitting
+\[
+\nu(F_{\psi, b}) = \frac{1}{3}\,\nu(\psi \circ q_{\mathbb{Z}}) \qquad
+(\forall b \in \mathbb{Z}/3\mathbb{Z}).
+\]
+Next, for every $M \in \mathbb{N}$, examine $(t \cdot \mathbf{1}_{q > M})(f, k) =
+\mathbf{1}_{\Phi(z_0(f), f(0)) > M}$. Because $\Phi$ makes unit steps:
+
+\begin{itemize}[leftmargin=1.8em]
+\item if $z_0(f) > M + 1$, then $\Phi(z_0(f), b) \ge M + 1 > M$ for all three values $b \in \{0, 1, 2\}$;
+\item if $z_0(f) = M + 1$ (note $M + 1 \ge 1 > 0$), then $\Phi(M + 1, 1) = M + 2 > M$, while
+$\Phi(M + 1, 2) = \Phi(M + 1, 0) = M \le M$ (only $b = 1$ survives);
+\item if $z_0(f) = M$, then $\Phi(M, 1) = M + 1 > M$, while $\Phi(M, 2) = M - 1 \le M$ and
+$\Phi(M, 0) \in \{M - 1, 0\} \subseteq (-\infty, M]$ (only $b = 1$ survives);
+\item if $z_0(f) < M$, then $\Phi(z_0(f), b) \le M$ for all $b$.
+\end{itemize}
+
+Hence, pointwise on $G$,
+\[
+t \cdot \mathbf{1}_{q > M}
+= \mathbf{1}_{q > M + 1} + \mathbf{1}_{q = M + 1,\, f(0) = 1} + \mathbf{1}_{q = M,\, f(0) = 1}.
+\]
+Applying $\nu$, using $\nu(t \cdot \mathbf{1}_{q > M}) = \nu(\mathbf{1}_{q > M}) =
+\nu(\mathbf{1}_{q > M + 1}) + \nu(\mathbf{1}_{q = M + 1})$ and the one-third splitting, yields
+\[
+\nu(\mathbf{1}_{q > M + 1}) + \nu(\mathbf{1}_{q = M + 1})
+= \nu(\mathbf{1}_{q > M + 1}) + \frac{1}{3}\,\nu(\mathbf{1}_{q = M + 1})
++ \frac{1}{3}\,\nu(\mathbf{1}_{q = M}),
+\]
+that is, the exact detailed-balance relation
+\[
+\nu(\mathbf{1}_{q = M + 1}) = \frac{1}{2}\,\nu(\mathbf{1}_{q = M}) \qquad (\forall M \in \mathbb{N}).
+\]
+By complete sign symmetry of $\Phi$ ($\Phi(-z, -b) = -\Phi(z, b)$), the same calculation on
+$t \cdot \mathbf{1}_{q < -M}$ yields $\nu(\mathbf{1}_{q = -(M + 1)}) = \frac{1}{2}\,
+\nu(\mathbf{1}_{q = -M})$ for all $M \in \mathbb{N}$. Induction on $|m|$ proves (1).
+
+Consequently, $u_M = \nu(\mathbf{1}_{q > M}) - 2^{-M} p_0$ satisfies
+$u_M - u_{M + 1} = \nu(\mathbf{1}_{q = M + 1}) - 2^{-(M + 1)} p_0 = 0$, so $u_M = u_0$ is constant
+in $M$. Since $\nu(\mathbf{1}_{q > M}) = u_0 + 2^{-M} p_0 \to u_0$ as $M \to \infty$ (with
+$p_0 \ge 0$, so the sequence is antitone and bounded below by $0$), its infimum is $r_+(\nu) =
+u_0 \ge 0$, and symmetrically $\nu(\mathbf{1}_{q < -M}) = r_-(\nu) + 2^{-M} p_0$ with
+$r_-(\nu) \ge 0$, proving (2). Evaluating $\mathbf{1} = \mathbf{1}_{q < 0} + \mathbf{1}_{q = 0} +
+\mathbf{1}_{q > 0}$ under $\nu$ gives $(r_- + p_0) + p_0 + (r_+ + p_0) = 1$, proving (3). Finally,
+$\sigma(a) = 0$ gives $(\nu \circ \sigma)(a) = 0$ (also forced by $a^3 = 1$), while by Lemma 3.1
+and the one-third splitting,
+\[
+\sigma(t)(f, k) = -\mathbf{1}_{f(0) = 1} + \mathbf{1}_{f(0) = 2}
++ \mathbf{1}_{f(0) = 0,\, q > 0} - \mathbf{1}_{f(0) = 0,\, q < 0},
+\]
+whose $\nu$-expectation is $-\frac{1}{3} + \frac{1}{3} + \frac{1}{3}\nu(\mathbf{1}_{q > 0}) -
+\frac{1}{3}\nu(\mathbf{1}_{q < 0}) = \frac{1}{3}((r_+ + p_0) - (r_- + p_0)) = (r_+ - r_-)/3$.
+\end{proof}
+
+\begin{lemma}[Existence of an extremal tight-phase mean with $p_0 = 1/3$]\label{lem:3_3}
+The group $G =
+(\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}$ admits an extremal left-invariant mean $\nu \in
+\mathrm{ext}\,\mathcal{M}(G)$ with $\nu(\mathbf{1}_{q = 0}) = 1/3$ (and therefore $r_+(\nu) =
+r_-(\nu) = 0$).
+\end{lemma}
+
+\begin{proof}
+Form the translation-balanced left-F{\o}lner sets
+\[
+F_N = \bigcup_{k = -N}^{N} \bigl\{(f, k) \in G : \mathrm{supp}(f) \subseteq [k - N, k + N]\bigr\}
+\qquad (N \ge 1).
+\]
+Left multiplication by $a^{\pm 1}$ maps $(f, k)$ to $(f \pm \delta_0, k)$, modifying only
+coordinate $0$, which belongs to $[k - N, k + N]$ for every $k \in [-N, N]$; thus
+$a^{\pm 1} F_N = F_N$ identically and $|a^{\pm 1} F_N \triangle F_N| = 0$. Left multiplication by
+$t^{\pm 1}$ maps $(f, k)$ to $(\tau_{\pm 1} f, k \pm 1)$, shifting both $\mathrm{supp}(f)$ and $k$
+by the same $\pm 1$, so $\mathrm{supp}(\tau_{\pm 1} f) = \mathrm{supp}(f) \pm 1 \subseteq
+[(k \pm 1) - N, (k \pm 1) + N]$ automatically and $t^{\pm 1}(f, k) \in F_N$ whenever
+$k \pm 1 \in [-N, N]$. Every fiber over $k \in [-N, N]$ has the same cardinality $3^{2 N + 1}$, so
+$|F_N| = (2 N + 1)\,3^{2 N + 1}$ and $|t^{\pm 1} F_N \setminus F_N| = 3^{2 N + 1}$, giving
+\[
+\frac{|t^{\pm 1} F_N \setminus F_N|}{|F_N|} = \frac{1}{2 N + 1} \xrightarrow[N \to \infty]{} 0.
+\]
+
+For each fixed $k \in [-N, N]$, as $f$ ranges uniformly over functions supported in
+$[k - N, k + N]$, the $d(N, k) = N - k \in \{0, 1, \dots, 2 N\}$ negative-index lamps
+$f(-d), \dots, f(-1)$ are independent and uniform in $\mathbb{Z}/3\mathbb{Z}$, so $z_0(f)$ is
+distributed as the $d$-step Markov chain $Z_d$ started at $Z_0 = 0$ with transition
+$Z_{n + 1} = \Phi(Z_n, B_n)$, $B_n \sim \mathrm{Unif}(\mathbb{Z}/3\mathbb{Z})$, whose unique
+stationary distribution is $\pi(m) = \frac{1}{3} \cdot 2^{-|m|}$. Applying the exponential Lyapunov
+function $V(z) = \rho^{|z|}$ with base $\rho = 5/4 \in (1, 2)$ yields strict geometric drift away
+from the origin:
+
+\begin{itemize}[leftmargin=1.8em]
+\item If $|z| \ge 1$, then
+\[
+  \mathbb{E}[\rho^{|\Phi(z, B)|}]
+  = \frac{1}{3}\Bigl(\rho + \frac{2}{\rho}\Bigr) \rho^{|z|}
+  = \frac{1}{3}\Bigl(\frac{5}{4} + \frac{8}{5}\Bigr) \rho^{|z|}
+  = \frac{19}{20}\,\rho^{|z|}.
+  \]
+\item If $z = 0$, then $\mathbb{E}[\rho^{|\Phi(0, B)|}] = \frac{1}{3}(\frac{5}{4} + \frac{5}{4} + 1)
+  = \frac{7}{6}$.
+\end{itemize}
+
+By induction on $d \in \mathbb{N}$, the uniform bound $\mathbb{E}[\rho^{|Z_d|}] \le 8$ holds for
+\emph{every} $d \ge 0$: it holds at $d = 0$ ($1 \le 8$), and since $\mathbb{E}[\rho^{|\Phi(z, B)|}] \le
+\frac{19}{20}\,\rho^{|z|} + \frac{2}{5}$ for all $z \in \mathbb{Z}$ (at $z = 0$, $\frac{7}{6} \le
+\frac{19}{20} + \frac{2}{5} = \frac{27}{20}$; at $|z| \ge 1$, the first term alone suffices),
+taking expectations gives $\mathbb{E}[\rho^{|Z_{d + 1}|}] \le \frac{19}{20} \cdot 8 + \frac{2}{5}
+= 8$. By Markov's inequality, for every $M \in \mathbb{N}$ and every $d \ge 0$,
+\[
+\mathbb{P}(|Z_d| > M) \le 8 \cdot (4/5)^M.
+\]
+Averaging over $k \in [-N, N]$ gives the exact same uniform tightness bound
+$\mu_N(\mathbf{1}_{q > M}) + \mu_N(\mathbf{1}_{q < -M}) \le 8 \cdot (4/5)^M$ for every $N \ge 1$
+and every $M \in \mathbb{N}$, without even needing a convergence rate to $\pi$. Passing to any
+weak-$*$ cluster point $\mu_0 \in \mathcal{M}(G)$ of $(\mu_N)$ yields $\mu_0(\mathbf{1}_{q > M}) +
+\mu_0(\mathbf{1}_{q < -M}) \le 8 \cdot (4/5)^M$ for all $M \in \mathbb{N}$, so taking $M \to \infty$
+forces $r_+(\mu_0) = r_-(\mu_0) = 0$, and Lemma 3.2(3) gives $\mu_0(\mathbf{1}_{q = 0}) = 1/3$.
+
+Finally, by Lemma 3.2(3), every $\mu \in \mathcal{M}(G)$ satisfies $\mu(\mathbf{1}_{q = 0}) \le
+1/3$. Thus $\mathcal{F}_0 = \{\mu \in \mathcal{M}(G) : \mu(\mathbf{1}_{q = 0}) = 1/3\}$ is a
+nonempty (as $\mu_0 \in \mathcal{F}_0$) weak-$*$ compact exposed face of $\mathcal{M}(G)$, and by
+the Krein--Milman principle of Section 2.3 it contains an extremal left-invariant mean
+$\nu \in \mathrm{ext}\,\mathcal{M}(G)$ with $\nu(\mathbf{1}_{q = 0}) = 1/3$.
+\end{proof}
+
+\subsection{Exact $L^2(\nu)$-coboundary collapse in the tight phase}
+
+\begin{theorem}[\leandecl{mathoverflow\_474505}{8310}]\label{thm:3_4}
+Let $G = (\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}$ with
+finite symmetric generating set $S = \{a, a^{-1}, t, t^{-1}\}$ and map $q = \mathrm{lampQuotient} :
+G \to \mathbb{R}$. Then $G$ is amenable, $q$ is surjective onto $\mathbb{Z}$ and is a coarse
+quotient map for $d_R$, its bounded $1$-cocycle $\sigma$ is not an $\ell^\infty(G)$-coboundary,
+$G$ admits a nonzero group homomorphism $(f, k) \mapsto k$ to $\mathbb{R}$, and there exists an
+extremal left-invariant mean $\nu \in \mathrm{ext}\,\mathcal{M}(G)$ such that $\nu \circ \sigma = 0$
+identically and, for every GNS realization $R$ of $\nu$:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item there exists $\xi \in R.H$ with $R.\mathrm{embed}(\sigma(s)) = \xi - R.\mathrm{act}(s)\,\xi$ for all $s \in G$, $\langle \xi, R.\mathrm{embed}(\mathbf{1}) \rangle = 0$, and $\|\xi\| = 2$;
+\item $\sigma$ vanishes in both unreduced cohomology $H^1(G, L^2(\nu))$ and reduced cohomology
+$\overline{H}^1(G, L^2(\nu))$;
+\item $\|R.\mathrm{embed}(\sigma(t))\|^2 = 8/9$ (so $\iota_\nu \circ \sigma$ is a nonzero
+$1$-cocycle).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Choose $\nu \in \mathrm{ext}\,\mathcal{M}(G)$ with $p_0 = \nu(\mathbf{1}_{q = 0}) = 1/3$
+by Lemma 3.3; then $r_+(\nu) = r_-(\nu) = 0$ and $\nu(\mathbf{1}_{q = m}) = \frac{1}{3} \cdot
+2^{-|m|}$ for all $m \in \mathbb{Z}$ by Lemma 3.2. For each $M \in \mathbb{N}$, define the bounded
+symmetrically truncated height $q_M \in \ell^\infty(G)$ by
+\[
+q_M(x) = \max(-M, \min(M, q_{\mathbb{Z}}(x))),
+\]
+and set $\xi_M = R.\mathrm{embed}(q_M) \in R.H$. For $N \ge M$, $|q_N(x) - q_M(x)|$ vanishes on
+$\{|q_{\mathbb{Z}}| \le M\}$ and equals $\min(N, |q_{\mathbb{Z}}(x)|) - M \le |q_{\mathbb{Z}}(x)| -
+M$ on $\{|q_{\mathbb{Z}}| > M\}$. By the elementary tail identity for the geometric series
+$\sum_{k \ge 1} k^2 \cdot 2^{-k} = 6$ (summed explicitly via $(1 - \frac{1}{2})^3$), for every
+$N \ge M$ we have the uniform bound
+\[
+\|\xi_N - \xi_M\|^2 = \nu((q_N - q_M)^2)
+\le 2 \sum_{k = 1}^{N - M} k^2 \cdot \frac{1}{3} \cdot 2^{-(M + k)}
+\le \frac{2}{3} \cdot 6 \cdot 2^{-M} = 4 \cdot 2^{-M} \xrightarrow[M \to \infty]{} 0.
+\]
+(Equivalently, using $(q_N(x) - q_M(x))^2 \le q_N(x)^2 \mathbf{1}_{|q| > M}$ and the closed-form
+partial sum $\sum_{m = 1}^{M} m^2 \cdot 2^{-m} = 6 - (M^2 + 4 M + 6)\,2^{-M}$, verified by a
+one-line induction on $M$, we have both the Cauchy bound $\|\xi_N - \xi_M\|^2 \le 4 \cdot 2^{-M} +
+\frac{8}{3} M \cdot 2^{-M} \to 0$ and the exact norm limit below.) By completeness of $R.H$, the
+Cauchy sequence $(\xi_M)$ converges to a vector $\xi \in R.H$.
+
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Exact zero mean:} For every $M$, $q_M = \sum_{m = -M}^{M} m\,\mathbf{1}_{q = m}$, so
+$\langle \xi_M, R.\mathrm{embed}(\mathbf{1}) \rangle = \nu(q_M) = \sum_{m = -M}^{M} m \cdot
+  \frac{1}{3} \cdot 2^{-|m|} = 0$ by oddness; passing to the limit $M \to \infty$ gives
+$\langle \xi, R.\mathrm{embed}(\mathbf{1}) \rangle = 0$.
+\item \emph{Exact norm $\|\xi\| = 2$:} Using $q_M^2 = \sum_{m = -M}^{M} m^2\,\mathbf{1}_{q = m} +
+  M^2(\mathbf{1}_{q > M} + \mathbf{1}_{q < -M})$,
+\[
+  \|\xi_M\|^2 = \nu(q_M^2)
+  = \frac{2}{3}\sum_{m = 1}^{M} m^2 \cdot 2^{-m} + \frac{2}{3} M^2 \cdot 2^{-M}
+  = \frac{2}{3}\bigl(6 - (4 M + 6)\,2^{-M}\bigr)
+  = 4 - \frac{8 M + 12}{3}\,2^{-M} \xrightarrow[M \to \infty]{} 4,
+  \]
+hence $\|\xi\|^2 = 4$ and $\|\xi\| = 2$ (as $\|\xi\| \ge 0$).
+\item \emph{Exact $1$-coboundary identity:} Fix any $s \in G$ and put $L = |s^{-1}|_S \in \mathbb{N}$, so
+$|q_{\mathbb{Z}}(x) - q_{\mathbb{Z}}(s^{-1} x)| \le L$ for all $x \in G$. For every $M > L$,
+whenever $|q_{\mathbb{Z}}(x)| \le M - L$ we also have $|q_{\mathbb{Z}}(s^{-1} x)| \le M$, so
+$q_M(x) - q_M(s^{-1} x) = q(x) - q(s^{-1} x) = \sigma(s)(x)$ identically on $\{|q_{\mathbb{Z}}|
+  \le M - L\}$; on the complement $\{|q_{\mathbb{Z}}| > M - L\}$, since $\tau \mapsto \max(-M,
+  \min(M, \tau))$ is $1$-Lipschitz, $|(q_M(x) - q_M(s^{-1} x)) - \sigma(s)(x)| \le 2 L$. Therefore
+\begin{align*}
+\|(\xi_M - R.\mathrm{act}(s)\,\xi_M) - R.\mathrm{embed}(\sigma(s))\|^2
+  &\le 4 L^2 \bigl(\nu(\mathbf{1}_{q > M - L}) + \nu(\mathbf{1}_{q < -(M - L)})\bigr) \\
+  &= \frac{8 L^2}{3}\,2^{-(M - L)} \xrightarrow[M \to \infty]{} 0.
+\end{align*}
+Since $\xi_M - R.\mathrm{act}(s)\,\xi_M \to \xi - R.\mathrm{act}(s)\,\xi$, uniqueness of limits
+yields $R.\mathrm{embed}(\sigma(s)) = \xi - R.\mathrm{act}(s)\,\xi$ for all $s \in G$.
+\item \emph{Reduced coboundary and zero character:} Exact coboundary implies reduced coboundary trivially
+(with the same $\xi$ for all $F, \varepsilon$), and Theorem 2.2(2) forces $|(\nu \circ \sigma)(s)|
+  \le 0$, so $\nu \circ \sigma \equiv 0$.
+\item \emph{Exact cocycle norm $\|R.\mathrm{embed}(\sigma(t))\|^2 = 8/9$:} By Lemma 3.1, $\sigma(t)(f, k) \in
+  \{-1, 0, +1\}$, with $\sigma(t)(f, k) = 0$ if and only if $f(0) = 0$ and $z_0(f) = 0$; hence
+$\sigma(t)^2 = \mathbf{1} - \mathbf{1}_{q = 0,\, f(0) = 0}$, and the one-third splitting gives
+\[
+  \|R.\mathrm{embed}(\sigma(t))\|^2 = \nu(\sigma(t)^2)
+  = 1 - \frac{1}{3}\,p_0 = 1 - \frac{1}{9} = \frac{8}{9}.
+  \]
+\end{itemize}
+\end{proof}
+
+\section{Exact Three-Phase Trichotomy of Extremal Invariant Means}\label{sec:trichotomy}
+
+Theorem 3.4 shows that the tight extremal phase $(p_0, r_+, r_-) = (1/3, 0, 0)$ destroys both
+Questions (1) and (2). We next determine the complete phase diagram of \emph{all} extremal left-invariant
+means on $((\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}, q)$, showing that the three affine coordinates
+$(3 p_0, r_+, r_-)$ of any extremal mean must be a vertex of the standard $2$-simplex and that all
+three vertices are realized.
+
+\begin{theorem}[\leandecl{lamplighter\_invariantMean\_law\_and\_trichotomy}{8512}]\label{thm:4_1}
+Let $G =
+(\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}$ and $q = \mathrm{lampQuotient}$ with boundedness witness
+$hq$.
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Every $\nu \in \mathcal{M}(G)$ satisfies the stationary law, tail identities, three-component
+mass conservation, and character formulas of Lemma 3.2.
+\item Every extremal mean $\nu \in \mathrm{ext}\,\mathcal{M}(G)$ satisfies one of the three mutually
+exclusive alternatives:
+\begin{itemize}[leftmargin=1.8em]
+\item (Tight phase) $p_0 = 1/3$, $r_+ = 0$, $r_- = 0$, $(\nu \circ \sigma)(t) = 0$, and $\sigma$
+is an exact $1$-coboundary in every GNS realization of $\nu$;
+\item (Positive escape phase) $p_0 = 0$, $r_+ = 1$, $r_- = 0$, $(\nu \circ \sigma)(t) = 1/3$, and
+$\sigma$ is not a reduced $1$-coboundary in any GNS realization of $\nu$;
+\item (Negative escape phase) $p_0 = 0$, $r_+ = 0$, $r_- = 1$, $(\nu \circ \sigma)(t) = -1/3$, and
+$\sigma$ is not a reduced $1$-coboundary in any GNS realization of $\nu$.
+\end{itemize}
+\item All three extremal phases are nonempty.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Statement (1) is Lemma 3.2. For (2), let $\nu \in \mathrm{ext}\,\mathcal{M}(G)$, and fix a
+sign $\pm \in \{+, -\}$ with corresponding escape mass $r_\pm = r_\pm(\nu) \in [0, 1]$ and tail
+indicators $T_M = \mathbf{1}_{q > M}$ (if $+$) or $T_M = \mathbf{1}_{q < -M}$ (if $-$). For every
+$f \in \ell^\infty(G)$ and every $N \ge M$, since $0 \le T_M - T_N \le \mathbf{1}$,
+\[
+|\nu(f T_M) - \nu(f T_N)| = |\nu(f (T_M - T_N))|
+\le \|f\|_\infty\,\nu(T_M - T_N)
+= \|f\|_\infty \bigl(2^{-M} - 2^{-N}\bigr) p_0 \le \|f\|_\infty\,2^{-M} p_0,
+\]
+so $(\nu(f T_M))_{M \ge 0}$ is Cauchy in $\mathbb{R}$ and converges to a limit $\mu_\pm(f) \in
+\mathbb{R}$. Clearly $\mu_\pm : \ell^\infty(G) \to \mathbb{R}$ is linear, satisfies $0 \le
+\mu_\pm(f) \le \nu(f)$ whenever $f \ge 0$ (since $0 \le f T_M \le f$), and satisfies
+$\mu_\pm(\mathbf{1}) = \lim_{M \to \infty} \nu(T_M) = r_\pm$. Crucially, $\mu_\pm$ is
+\emph{left-invariant}: for every generator $s \in S$, $|T_M(x) - T_M(s^{-1} x)|$ is nonzero only when
+$q_{\mathbb{Z}}(x)$ and $q_{\mathbb{Z}}(s^{-1} x)$ lie on opposite sides of the threshold $\pm M$;
+since $|q_{\mathbb{Z}}(x) - q_{\mathbb{Z}}(s^{-1} x)| \le 1$, this forces $q_{\mathbb{Z}}(x) \in
+\{M, M + 1\}$ (resp. $\{-M, -(M + 1)\}$), so
+\begin{align*}
+|\nu((s \cdot f)\,T_M) - \nu(f T_M)|
+  &= |\nu((s \cdot f)\,(T_M - s \cdot T_M))| \\
+  &\le \|f\|_\infty \bigl(2^{-M} + 2^{-(M + 1)}\bigr) p_0
+   \le 2 \|f\|_\infty\,2^{-M} p_0 \xrightarrow[M \to \infty]{} 0.
+\end{align*}
+Passing to the limit gives $\mu_\pm(s \cdot f) = \mu_\pm(f)$ for all $s \in S$, and hence for all
+$g \in G$ since $S$ generates $G$. Moreover, for fixed $K \in \mathbb{N}$ and all $M \ge K$,
+$T_M T_K = T_M$, so $\mu_\pm(T_K) = \lim_{M \to \infty} \nu(T_M) = r_\pm$.
+
+Now suppose for contradiction that $0 < r_\pm < 1$. Then $\nu_1 = r_\pm^{-1} \mu_\pm$ and
+$\nu_2 = (1 - r_\pm)^{-1} (\nu - \mu_\pm)$ both belong to $\mathcal{M}(G)$, with convex combination
+$\nu = r_\pm \nu_1 + (1 - r_\pm) \nu_2$. By extremality of $\nu$, $\nu_1 = \nu$, so for every
+$K \in \mathbb{N}$, $\nu(T_K) = \nu_1(T_K) = 1$, forcing $r_\pm = \inf_K \nu(T_K) = 1$, a
+contradiction. Hence $r_+ \in \{0, 1\}$ and $r_- \in \{0, 1\}$. Combined with $3 p_0 + r_+ + r_- =
+1$ and $p_0 \ge 0$, the only solutions are $(p_0, r_+, r_-) \in \{(1/3, 0, 0), (0, 1, 0),
+(0, 0, 1)\}$. In the first case, the proof of Theorem 3.4 gives exact coboundary vanishing; in the
+second and third cases, $(\nu \circ \sigma)(t) = \pm 1/3 \neq 0$ and Theorem 2.2(3) prevents
+reduced coboundary vanishing.
+
+For (3), the tight phase is nonempty by Lemma 3.3. For the positive escape phase (and symmetrically
+the negative escape phase), construct \emph{anchored} F{\o}lner sets $F_N^+ \subseteq G$ ($N \ge 1$) by
+taking the left-F{\o}lner sets $F_N$ of Lemma 3.3 and appending a deterministic preamble of $5 N$
+consecutive lamps equal to $1$ immediately below the active window $[k - N, k + N]$:
+\[
+F_N^+ = \bigl\{(f + h_{k - N, 5 N}^+, k) : k \in [-N, N],\ \mathrm{supp}(f) \subseteq [k - N, k + N]\bigr\},
+\]
+where $h_{a, L}^+(j) = 1$ for $a - L \le j < a$ and $0$ otherwise (for the negative phase, set
+$h_{a, L}^-(j) = 2$ on the same interval). Since the map $f \mapsto f + h_{k - N, 5 N}^+$ is a
+bijection on each $k$-fiber, $|F_N^+| = (2 N + 1)\,3^{2 N + 1}$, $a^{\pm 1} F_N^+ = F_N^+$ (since
+$0 \in [k - N, k + N]$ is disjoint from the preamble), and $\tau_{\pm 1}(f + h_{k - N, 5 N}^+) =
+\tau_{\pm 1} f + h_{(k \pm 1) - N, 5 N}^+$, so $|t^{\pm 1} F_N^+ \setminus F_N^+| / |F_N^+| =
+1 / (2 N + 1) \to 0$. Yet for every $(g, k) \in F_N^+$, running the fold across the $5 N$ ones
+brings the state to $z_{k - N}(g) = 5 N$, and the remaining $N - k \le 2 N$ unit-step transitions
+up to index $0$ satisfy $z_0(g) \ge 5 N - 2 N = 3 N$. Therefore, for every fixed $M \in \mathbb{N}$
+and every $N > M$, the uniform average $\mu_N^+$ on $F_N^+$ satisfies $\mu_N^+(\mathbf{1}_{q > M}) =
+1$ identically. Any weak-$*$ cluster point $\mu_0^+ \in \mathcal{M}(G)$ of $(\mu_N^+)$ satisfies
+$\mu_0^+(\mathbf{1}_{q > M}) = 1$ for all $M \in \mathbb{N}$, that is, $r_+(\mu_0^+) = 1$. The
+intersection $\mathcal{F}_+ = \{\mu \in \mathcal{M}(G) : \forall M \in \mathbb{N},\
+\mu(\mathbf{1}_{q > M}) = 1\}$ is a nonempty weak-$*$ compact exposed face of $\mathcal{M}(G)$
+(since $\mu(\mathbf{1}_{q > M}) \le \mu(\mathbf{1}) = 1$ for every $\mu \in \mathcal{M}(G)$), so
+Krein--Milman yields $\nu_+ \in \mathrm{ext}\,\mathcal{M}(G)$ with $r_+(\nu_+) = 1$, and analogously
+$\nu_- \in \mathrm{ext}\,\mathcal{M}(G)$ with $r_-(\nu_-) = 1$.
+\end{proof}
+
+\section{Simultaneous Left/Right Word-Metric and Torsion-Free Counterexamples}\label{sec:double}
+
+\subsection{Why a single lamp layer distinguishes $d_L$ from $d_R$, and how two layers unify them}
+
+On $(\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}$, the map $q_1(f, k) = z_0(f)$ is a coarse quotient for
+$d_R$ because left multiplication by $t^{-1} a^r$ modifies the lamp at index $0$ and shifts the
+reading head across $0$, whereas right multiplication $(f, k) \cdot (g, \ell) = (f + \tau_k g,
+k + \ell)$ acts locally near the cursor $k$, which can be arbitrarily far from $0$. Dually, the cursor-anchored map $q_2(f, k) = z_k(f)$ is a coarse quotient for $d_L$: right
+multiplication by $a^r t$ modifies the lamp at index $k$ and advances the cursor from $k$ to
+$k + 1$, giving $z_{k + 1}(f + r\,\delta_k) = \Phi(z_k(f), f(k) + r) = z_k(f) \pm 1$ in at most
+two $d_L$-steps, while its left displacements remain bounded ($q_2(t^{-1}(f, k)) =
+z_{k - 1}(\tau_{-1} f) = z_k(f) = q_2(f, k)$, and $q_2(a^{-1}(f, k)) = z_k(f - \delta_0)$ equals
+$z_k(f)$ for $k \le 0$ and differs from $z_k(f)$ by at most $2$ for $k > 0$ by the non-expansiveness
+$|\Phi(z_1, b) - \Phi(z_2, b)| \le |z_1 - z_2|$ along indices $1, \dots, k - 1$).
+
+Decoupling $q_1$ and $q_2$ onto \emph{two independent lamp layers} resolves both word metrics
+simultaneously while also allowing the lamp group to be torsion-free. Let $A$ be a cyclic additive
+group generated by $1_A \in A$ and equipped with a surjective homomorphism $\pi : A \to
+\mathbb{Z}/3\mathbb{Z}$ with $\pi(1_A) = 1$, and form the $3$-generated metabelian restricted wreath
+product (\texttt{DoubleWreath A})
+\[
+G_A = (A \times A) \wr \mathbb{Z}
+= \Bigl(\bigoplus_{j \in \mathbb{Z}} A \oplus \bigoplus_{j \in \mathbb{Z}} A\Bigr) \rtimes \mathbb{Z},
+\]
+with multiplication $(g_1, g_2, \ell)(f_1, f_2, k) = (g_1 + \tau_\ell f_1, g_2 + \tau_\ell f_2,
+\ell + k)$, finite symmetric generating set $S_A = \{a_1^{\pm 1}, a_2^{\pm 1}, t^{\pm 1}\}$ where
+$a_1 = (\delta_0(1_A), 0, 0)$, $a_2 = (0, \delta_0(1_A), 0)$, and $t = (0, 0, 1)$, and combined
+Bass--Serre folding map (\texttt{dwQuotient pi})
+\[
+Q(f_1, f_2, k) = Q_1(f_1, f_2, k) + Q_2(f_1, f_2, k), \qquad
+Q_1 = z_0(\pi \circ f_1), \qquad Q_2 = z_k(\pi \circ f_2).
+\]
+
+\begin{theorem}[\leandecl{mathoverflow\_474505\_simultaneous\_left\_right}{8363}]\label{thm:5_1}
+For $A = \mathbb{Z}/3\mathbb{Z}$
+and $\pi = \mathrm{id}$, the $3$-generated metabelian amenable group $G = (\mathbb{Z}/3\mathbb{Z}
+\times \mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}$ (\texttt{DoubleLamplighter}) and $Q =
+\mathrm{doubleLampQuotient}$ satisfy: $Q$ surjects onto $\mathbb{Z}$, is simultaneously a coarse
+quotient map for $d_L(S)$ and for $d_R(S)$, has bounded $1$-cocycle $\sigma_Q$ that is not an
+$\ell^\infty(G)$-coboundary, satisfies $\mathrm{Hom}(G, \mathbb{R}) \neq 0$, and admits an extremal
+left-invariant mean $\nu \in \mathrm{ext}\,\mathcal{M}(G)$ such that $\nu \circ \sigma_Q \equiv 0$
+and, in every GNS realization $R$ of $\nu$, $\sigma_Q$ vanishes in both $H^1(G, L^2(\nu))$ and
+$\overline{H}^1(G, L^2(\nu))$ while $\|R.\mathrm{embed}(\sigma_Q(t))\|^2 = 8/9$.
+\end{theorem}
+
+\begin{theorem}[\leandecl{mathoverflow\_474505\_torsionFree}{8400}]\label{thm:5_2}
+For $A = \mathbb{Z}$ and $\pi : \mathbb{Z}
+\to \mathbb{Z}/3\mathbb{Z}$ canonical reduction modulo $3$, the $3$-generated metabelian amenable
+group $G = (\mathbb{Z} \times \mathbb{Z}) \wr \mathbb{Z}$ (\texttt{TorsionFreeDoubleWreath}) is
+torsion-free (for all $g \in G$ and $n > 0$, $g^n = 1 \implies g = 1$), and $Q =
+\mathrm{torsionFreeQuotient}$ satisfies every single conclusion of Theorem 5.1 simultaneously for
+both $d_L(S)$ and $d_R(S)$.
+\end{theorem}
+
+\begin{proof}[Proof of Theorems 5.1 and 5.2]
+First check the step bounds for every $s \in S_A$ and
+$x = (f_1, f_2, k)$:
+
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Left multiplication (controlling $d_R$ and $\sigma_Q$):} $Q_1$ is unchanged by $a_1^{\pm 1}$ and
+$a_2^{\pm 1}$ and changes by at most $1$ under $t^{\pm 1}$ (as in Lemma 3.1). Meanwhile $Q_2$ is
+unchanged by $a_1^{\pm 1}$ and by $t^{\pm 1}$ (since $z_{k \pm 1}(\tau_{\pm 1}(\pi \circ f_2)) =
+  z_k(\pi \circ f_2)$), and under $a_2^{\pm 1}$ changes from $z_k(\pi \circ f_2)$ to
+$z_k(\pi \circ f_2 \pm \delta_0)$: if $k \le 0$ this change is $0$ by locality; if $k > 0$,
+$|z_1(\pi \circ f_2 \pm \delta_0) - z_1(\pi \circ f_2)| \le 2$ (in fact bounded by $2$ since both
+lie within $1$ of $z_0$), and non-expansiveness $|\Phi(z_1, b) - \Phi(z_2, b)| \le |z_1 - z_2|$
+along indices $1, \dots, k - 1$ preserves $|Q_2(a_2^{\pm 1} x) - Q_2(x)| \le 2$. Hence
+$|Q(y) - Q(x)| \le 2\,d_R(x, y)$ and $|\sigma_Q(s)(x)| \le 2\,|s|_{S_A}$. Left multiplication by
+$t^{-1} a_1^r$ ($r \in \{-1, 0, 1\}$) leaves $Q_2$ strictly unchanged while moving $Q_1$ by any
+desired $\pm 1$ in at most $2$ steps, proving \texttt{IsCoarseQuotient} for $Q$ with respect to $d_R(S_A)$ and
+surjectivity onto $\mathbb{Z}$ (hence nontriviality in $H^1(G_A, \ell^\infty(G_A))$).
+\item \emph{Right multiplication (controlling $d_L$):} Under $x \cdot s$ for $s \in S_A$, $Q_2$ is unchanged
+by $a_1^{\pm 1}$ and $a_2^{\pm 1}$ and changes by at most $1$ under $t^{\pm 1}$ (since
+$z_{k + 1}(\pi \circ f_2) = \Phi(z_k(\pi \circ f_2), \pi(f_2(k)))$), while $Q_1$ is unchanged by
+$a_2^{\pm 1}$ and $t^{\pm 1}$ and changes by at most $2$ under $a_1^{\pm 1}$ (since
+$\pi \circ (f_1 \pm \delta_k)$ changes only at index $k$, and non-expansiveness propagates the
+at-most-$2$ jump at $k + 1$ up to $0$). Hence $|Q(y) - Q(x)| \le 2\,d_L(x, y)$. Right
+multiplication by $a_2^r t$ ($r \in \{-1, 0, 1\}$) leaves $Q_1$ strictly unchanged while moving
+$Q_2$ by any desired $\pm 1$ in at most $2$ steps, proving \texttt{IsCoarseQuotient} for $Q$ with respect to $d_L(S_A)$.
+\end{itemize}
+
+Now observe the \emph{shifted second-layer collapse} at large negative cursor $k$: for every
+$x = (f_1, f_2, k)$, the cocycle splits as $\sigma_Q(s) = \sigma_{Q_1}(s) + \sigma_{Q_2}(s)$, where
+$\sigma_{Q_1}$ is purely the pullback of the single-layer cocycle along the surjective group
+homomorphism $P_1 : G_A \to (\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}$, $P_1(f_1, f_2, k) =
+(\pi \circ f_1, k)$, while $\sigma_{Q_2}(a_1) = 0$, $\sigma_{Q_2}(t) = 0$ \emph{identically on $G_A$},
+and $\sigma_{Q_2}(a_2)(f_1, f_2, k) = z_k(\pi \circ f_2) - z_k(\pi \circ f_2 - \delta_0)$ \emph{vanishes
+identically on the half-space $\{k \le 0\}$} (because $0 \notin (-\infty, k)$).
+
+Let $B_N \subseteq A$ ($N \ge 0$) be finite boxes with $|B_N| = 3 m_N$ ($m_N \ge 1$) that are
+\emph{perfectly equidistributed modulo $3$} ($|\{a \in B_N : \pi(a) = b\}| = m_N$ for every $b \in
+\mathbb{Z}/3\mathbb{Z}$) and asymptotically invariant under $\pm 1_A$ ($|\{a \in B_N : a \pm 1_A
+\notin B_N\}| / |B_N| \to 0$): for $A = \mathbb{Z}/3\mathbb{Z}$, take $B_N = \mathbb{Z}/3\mathbb{Z}$
+($m_N = 1$); for $A = \mathbb{Z}$, take $B_N = \{0, 1, \dots, 3(N + 1) - 1\}$ ($m_N = N + 1$,
+boundary ratio $\frac{1}{3(N + 1)} \to 0$). Form the \emph{negatively shifted} left-F{\o}lner sets
+\begin{multline*}
+E_N = \bigl\{(f_1, f_2, k) \in G_A : k \in [-3 N, -N],\ \mathrm{supp}(f_i) \subseteq [k - 4 N, k + 4 N], \\
+  f_i(j) \in B_N \text{ for all } j \in [k - 4 N, k + 4 N] \text{ and } i \in \{1, 2\}\bigr\}.
+\end{multline*}
+Notice that for every $k \in [-3 N, -N]$:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $0 \in [k - 4 N, k + 4 N]$ (as $k - 4 N \le -5 N \le 0$ and $k + 4 N \ge N \ge 0$), so left
+multiplication by $a_i^{\pm 1}$ shifts the single coordinate $f_i(0) \in B_N$ by $\pm 1_A$,
+escaping $E_N$ on at most a $|\{a \in B_N : a \pm 1_A \notin B_N\}| / |B_N| \to 0$ fraction of
+$E_N$;
+\item $t^{\pm 1}$ shifts $k$ and both support intervals simultaneously by $\pm 1$, escaping $E_N$ on
+a $\frac{1}{2 N + 1} \to 0$ fraction of $E_N$;
+\item for every $M \in \mathbb{N}$ and $N > M$, \emph{every} element of $E_N$ satisfies $k \le -N < -M$, so
+the indicator $\mathbf{1}_{k < -M}$ has expectation $1$ on $E_N$;
+\item because each $f_1(j)$ on $[k - 4 N, 0)$ is independently uniform modulo $3$ (as every $\pi$-fiber
+in $B_N$ has cardinality $m_N = |B_N|/3$), the exact same $(5/4)^{|z|}$ Lyapunov bound of Lemma
+3.3 gives $\mu_N(\mathbf{1}_{|Q_1| > M}) \le 8 \cdot (4/5)^M$ uniformly in $N$.
+\end{enumerate}
+
+Any weak-$*$ cluster point $\mu_0 \in \mathcal{M}(G_A)$ of the uniform averages on $E_N$ therefore
+satisfies both $\mu_0(\mathbf{1}_{k < -M}) = 1$ for all $M \in \mathbb{N}$ and (pushing $\mu_0$
+forward along $P_1$ to a left-invariant mean $P_{1 *}\mu_0 \in \mathcal{M}((\mathbb{Z}/3\mathbb{Z})
+\wr \mathbb{Z})$ and applying Lemma 3.2) $\mu_0(\mathbf{1}_{Q_1 = 0}) = 1/3$. Consider the subset
+\[
+\mathcal{F} = \bigl\{\mu \in \mathcal{M}(G_A) :
+\mu(\mathbf{1}_{Q_1 = 0}) = 1/3 \text{ and }
+\forall M \in \mathbb{N},\ \mu(\mathbf{1}_{k < -M}) = 1\bigr\}.
+\]
+It is nonempty ($\mu_0 \in \mathcal{F}$), convex, weak-$*$ compact, and an \emph{iterated exposed face}
+of $\mathcal{M}(G_A)$: every $\mu \in \mathcal{M}(G_A)$ satisfies $\mu(\mathbf{1}_{Q_1 = 0}) =
+(P_{1 *}\mu)(\mathbf{1}_{q = 0}) \le 1/3$ (by Lemma 3.2(3)) and $\mu(\mathbf{1}_{k < -M}) \le 1$
+for every $M \in \mathbb{N}$, so if a nontrivial convex combination lies in $\mathcal{F}$, both
+summands achieve equality in every constraint and lie in $\mathcal{F}$. By Krein--Milman \cite{KM40},
+there exists an extremal left-invariant mean $\nu \in \mathrm{ext}\,\mathcal{M}(G_A) \cap
+\mathcal{F}$.
+
+For this $\nu$ and any GNS realization $R$ of $\nu$:
+
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Complete vanishing of $\sigma_{Q_2}$ in $L^2(\nu)$:} We have $\sigma_{Q_2}(a_1) = 0$ and
+$\sigma_{Q_2}(t) = 0$ pointwise. On $a_2$, $\sigma_{Q_2}(a_2)(x) = 0$ whenever $k \le 0$, so
+$\sigma_{Q_2}(a_2)^2 \le 4(\mathbf{1} - \mathbf{1}_{k < 0})$ and
+$\|R.\mathrm{embed}(\sigma_{Q_2}(a_2))\|^2 = \nu(\sigma_{Q_2}(a_2)^2) \le 4(1 - 1) = 0$. Since
+$\{s \in G_A : R.\mathrm{embed}(\sigma_{Q_2}(s)) = 0\}$ is a subgroup of $G_A$ (by the cocycle
+identity and isometricity of $R.\mathrm{act}$) containing $a_1, a_2, t$, we have
+$R.\mathrm{embed}(\sigma_{Q_2}(s)) = 0$ for \emph{every} $s \in G_A$, and hence
+$R.\mathrm{embed}(\sigma_Q(s)) = R.\mathrm{embed}(\sigma_{Q_1}(s))$ for all $s \in G_A$.
+\item \emph{Exact coboundary for $\sigma_{Q_1}$:} Because $P_{1 *}\nu$ lies in $\mathcal{M}((\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z})$ has $(P_{1 *}\nu)(\mathbf{1}_{q = 0}) = 1/3$, pulling back the truncated heights
+$q_M \circ P_1 \in \ell^\infty(G_A)$ defines a Cauchy sequence in $R.H$ (with exact same inner
+products as in Theorem 3.4) whose limit $\xi \in R.H$ satisfies $R.\mathrm{embed}(\sigma_Q(s)) =
+  R.\mathrm{embed}(\sigma_{Q_1}(s)) = \xi - R.\mathrm{act}(s)\,\xi$ for all $s \in G_A$. Thus
+$\sigma_Q$ vanishes in both $H^1(G_A, L^2(\nu))$ and $\overline{H}^1(G_A, L^2(\nu))$,
+$\nu \circ \sigma_Q \equiv 0$ by Theorem 2.2(2), and $\|R.\mathrm{embed}(\sigma_Q(t))\|^2 =
+  \|R.\mathrm{embed}(\sigma_{Q_1}(t))\|^2 = 8/9$.
+\end{itemize}
+
+Finally, for $A = \mathbb{Z}$, $G_{\mathbb{Z}}$ is torsion-free: let $g = (f_1, f_2, k) \in
+G_{\mathbb{Z}}$ and $n > 0$ with $g^n = 1$. Since the cursor coordinate of $g^n$ is $n k$, we have
+$k = 0$; when $k = 0$, $g^n = (n f_1, n f_2, 0)$, so $n f_i(j) = 0$ in $\mathbb{Z}$ for all $j$,
+forcing $f_1 = f_2 = 0$ and $g = 1$. In both cases $(f_1, f_2, k) \mapsto k$ is a nonzero
+homomorphism $G_A \to \mathbb{R}$.
+\end{proof}
+
+As an immediate corollary of Theorem 5.1 (using Theorem 2.1 to supply a GNS realization), the
+universal statement of Ozawa's Question (1) fails under both \texttt{leftWordDist} and \texttt{rightWordDist}:
+
+\begin{theorem}[\leandecl{not\_mathoverflow\_474505}{8493}]\label{thm:5_3}
+Both of the following universal assertions are false:
+(a) for every group $G$ with finite symmetric generating set $S$, amenability, coarse quotient map
+$q : (G, d_L(S)) \to \mathbb{R}$ with bounded cocycle $\sigma$, extremal left-invariant mean $\nu$,
+and GNS realization $R$, $\sigma$ is not a reduced $1$-coboundary in $R$; and (b) the same
+assertion with $d_R(S)$ in place of $d_L(S)$.
+\end{theorem}
+
+\section{Universal Separation of Questions (1) and (2) on $D_\infty \times D_\infty$}\label{sec:dihedral}
+
+Theorems 3.4, 5.1, and 5.2 refute (1) and (2) together for specific extremal means (while Theorem
+4.1 shows that on $((\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}, q)$ the remaining extremal means
+satisfy (1) and (2) together). We next exhibit a finitely generated virtually abelian group of
+quadratic growth and a simultaneous left/right coarse quotient map onto $\mathbb{R}$ where
+Question (1) has a \emph{universally positive} answer and Question (2) has a \emph{universally negative}
+answer across all left-invariant means, strictly separating (2) from (1).
+
+Recall the infinite dihedral group $D_\infty = \mathbb{Z} \rtimes (\mathbb{Z}/2\mathbb{Z})$
+(\texttt{InfDihedral}), with elements $(m, b) \in \mathbb{Z} \times \{\mathrm{false}, \mathrm{true}\}$,
+multiplication $(m, b)(n, c) = (m + (-1)^b n, b \oplus c)$, and two involution generators
+$r_0 = (0, \mathrm{true})$ and $r_1 = (1, \mathrm{true})$ satisfying $r_0^2 = r_1^2 = 1$ and
+$\tau = r_1 r_0 = (1, \mathrm{false})$ of infinite order (with $\tau^m = (m, \mathrm{false})$ and
+$\tau^m r_0 = (m, \mathrm{true})$). Set $G = D_\infty \times D_\infty$ (\texttt{DihedralProd}), generated
+by the $4$-element symmetric set of involutions
+\[
+S = \{(r_0, 1), (r_1, 1), (1, r_0), (1, r_1)\},
+\]
+and define (\texttt{dihedralQuotient})
+\[
+q\bigl((m, b), (n, c)\bigr) = |m| - |n| \in \mathbb{Z} \subset \mathbb{R}.
+\]
+
+\begin{theorem}[\leandecl{dihedralProd\_universal\_separation}{8562}]\label{thm:6_1}
+On $G = D_\infty \times D_\infty$ with the
+finite symmetric generating set $S$ above: $G$ has at most quadratic word-ball growth, is amenable
+(and admits extremal left-invariant means), $q$ is simultaneously a coarse quotient map for $d_L(S)$
+and for $d_R(S)$ with bounded cocycle $\sigma$, and for every left-invariant mean $\nu \in
+\mathcal{M}(G)$ (including every extremal one):
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $(\nu \circ \sigma)(s) = 0$ for all $s \in G$;
+\item for every GNS realization $R$ of $\nu$, $\sigma$ is not a reduced $1$-coboundary in $R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Every element $((m, b), (n, c)) \in G$ has word length at most $2|m| + 2|n| + 2$ (writing
+$\tau^m = (r_1 r_0)^m$ for $m \ge 0$ and $(r_0 r_1)^{|m|}$ for $m < 0$, plus at most one $r_0$ on
+each factor), and conversely each generator in $S$ changes $|m| + |n|$ by at most $1$ on both left
+and right:
+
+\begin{itemize}[leftmargin=1.8em]
+\item $(r_0, 1)((m, b), \cdot) = ((-m, \neg b), \cdot)$ and $((m, b), \cdot)(r_0, 1) = ((m, \neg b),
+  \cdot)$ both preserve $|m|$;
+\item $(r_1, 1)((m, b), \cdot) = ((1 - m, \neg b), \cdot)$ satisfies $\bigl||1 - m| - |m|\bigr| \le 1$,
+and $((m, b), \cdot)(r_1, 1) = ((m + (-1)^b, \neg b), \cdot)$ satisfies
+$\bigl||m \pm 1| - |m|\bigr| \le 1$;
+\item symmetrically on the second factor for $(1, r_0)$ and $(1, r_1)$.
+\end{itemize}
+
+Thus every element in the $r$-ball satisfies $|m| \le r$ and $|n| \le r$, injecting into
+$[-r, r]^2 \times \{\mathrm{false}, \mathrm{true}\}^2$ of cardinality $4(2 r + 1)^2 \le 16(r + 1)^2$
+(quadratic growth), while $|q(y) - q(x)| \le d_L(x, y)$ and $|q(y) - q(x)| \le d_R(x, y)$ (and
+$|\sigma(s)(x)| \le |s|_S$). To prove the coarse quotient openness condition for $d_R$ (with $K = 1$
+and $T = 2\lceil R \rceil + 4$): from any $x = ((m, b), (n, c))$, to \emph{increase} $q(x) = |m| - |n|$
+by $k \ge 0$, if $m \ge 0$ left-multiply by $(\tau^k, 1)$ (giving $|m + k| - |n| = q(x) + k$ at
+$d_R$-distance $\le 2 k$), while if $m < 0$ left-multiply by $(\tau^{-k}, 1)$ (giving
+$|m - k| - |n| = q(x) + k$ at $d_R$-distance $\le 2 k$); to \emph{decrease} $q(x)$ by $k \ge 0$, perform
+the exact same signed shift on the second factor $(1, \tau^{\pm k})$, increasing $|n|$ by $k$ and
+fixing $|m|$. For $d_L$, right-multiplying by $(\tau^{(-1)^b \mathrm{sgn}(m) k}, 1)$ (with
+$\mathrm{sgn}(0) = +1$) replaces $m$ by $m + \mathrm{sgn}(m) k$ and increases $|m|$ by $k$ at
+$d_L$-distance $\le 2 k$, and symmetrically on the second factor decreases $q$ by $k$.
+
+Amenability of $G$ follows immediately from the quadratic-growth F{\o}lner sets
+$F_N = [-N, N] \times \{\mathrm{false}, \mathrm{true}\} \times [-N, N] \times \{\mathrm{false},
+\mathrm{true}\}$ of size $4(2 N + 1)^2$ (fixed by $(r_0, 1)$ and $(1, r_0)$, and shifted by at most
+$1$ along $m$ or $n$ by $(r_1, 1)$ and $(1, r_1)$, with boundary ratio $\le \frac{1}{2 N + 1} \to
+0$), and Krein--Milman produces an extremal left-invariant mean.
+
+Now let $\nu \in \mathcal{M}(G)$ be \emph{arbitrary}. For each of the four involutions $s \in S$,
+$s^2 = 1$ and Theorem 2.2(1) give $2(\nu \circ \sigma)(s) = (\nu \circ \sigma)(s^2) =
+(\nu \circ \sigma)(1) = 0$, so $(\nu \circ \sigma)(s) = 0$. Since $\ker(\nu \circ \sigma)$ is a
+subgroup containing $S$, $\nu \circ \sigma \equiv 0$ on $G$, proving (1).
+
+For (2), compute the exact cocycle on the order-$\infty$ first-factor translation $g = (\tau, 1) =
+(r_1 r_0, 1)$: since $g^{-1}((m, b), (n, c)) = ((m - 1, b), (n, c))$,
+\[
+\sigma(g)\bigl((m, b), (n, c)\bigr) = |m| - |m - 1| = \begin{cases}
++1 & \text{if } m \ge 1, \\
+-1 & \text{if } m \le 0.
+\end{cases}
+\]
+In particular, $\sigma(g)(x) \in \{+1, -1\}$ everywhere. Crucially, every $\nu \in \mathcal{M}(G)$
+assigns measure $0$ to every single slice $\{m = m_0\}$: for any $K \ge 1$, the translates
+$g^j \cdot \mathbf{1}_{m = 0} = \mathbf{1}_{m = j}$ ($j = 0, 1, \dots, K - 1$) are pairwise
+disjoint with sum at most $\mathbf{1}$, so $K\,\nu(\mathbf{1}_{m = 0}) \le 1$ and therefore
+$\nu(\mathbf{1}_{m = 0}) = 0$ (and $\nu(\mathbf{1}_{m = m_0}) = \nu(g^{m_0} \cdot
+\mathbf{1}_{m = 0}) = 0$). Set $u = \sigma(g) \in \ell^\infty(G)$ and $w = R.\mathrm{embed}(u) \in
+R.H$. Then:
+
+\begin{itemize}[leftmargin=1.8em]
+\item $(g \cdot u)((m, b), (n, c)) = u((m - 1, b), (n, c))$ agrees with $u((m, b), (n, c))$ for all
+$m \neq 1$, so $(g \cdot u - u)^2 = 4\,\mathbf{1}_{m = 1}$ and $\|R.\mathrm{act}(g)\,w - w\|^2 =
+  4\,\nu(\mathbf{1}_{m = 1}) = 0$, that is, $R.\mathrm{act}(g)\,w = w$ in $R.H$;
+\item $\|w\|^2 = \nu(u^2) = \nu(\mathbf{1}) = 1$, so $\|w\| = 1$.
+\end{itemize}
+
+Because $w$ is fixed by the orthogonal operator $U = R.\mathrm{act}(g)$, $w$ is \emph{orthogonal to
+every $g$-coboundary}: for every $\xi \in R.H$,
+\[
+\langle \xi - U\xi, w \rangle = \langle \xi, w \rangle - \langle U\xi, U w \rangle
+= \langle \xi, w \rangle - \langle \xi, w \rangle = 0,
+\]
+and therefore, by Cauchy--Schwarz, for \emph{every} $\xi \in R.H$,
+\[
+\|R.\mathrm{embed}(\sigma(g)) - (\xi - R.\mathrm{act}(g)\,\xi)\|
+= \|w - (\xi - U\xi)\|
+\ge |\langle w - (\xi - U\xi), w \rangle| = \|w\|^2 = 1.
+\]
+Applying \texttt{IsReducedCoboundaryInGNS} to the singleton $F = \{g\}$ and $\varepsilon = 1/2$ yields an
+contradiction. Although $\nu \circ \sigma = \langle R.\mathrm{embed}(\sigma(\cdot)), R.\mathrm{embed}(\mathbf{1}) \rangle = 0$ on the $G$-invariant vector $R.\mathrm{embed}(\mathbf{1})$, restricting to the translation generator $g = (t_1, 1)$ produces the $U$-fixed unit vector $w$ at uniform distance $1$ from the coboundary subspace $\{\xi - U\xi : \xi \in R.H\}$.
+\end{proof}
+
+\section{Sharp Positive Converses: Quadratic Growth, Commutative Groups, and $\mathbb{Z}$}\label{sec:converses}
+
+\subsection{Unreduced cohomology never vanishes in at most quadratic growth}
+
+\begin{theorem}[\leandecl{quadraticGrowth\_unreduced\_cohomology\_nonzero}{8581}]\label{thm:7_1}
+Let $G$ be a group with finite
+symmetric generating set $S$ having at most quadratic word-ball growth: there exists $C > 0$ such
+that every finite subset $B \subseteq \{g \in G : |g|_S \le r\}$ satisfies $|B| \le C(r + 1)^2$ for
+all $r \in \mathbb{N}$. Let $q : G \to \mathbb{R}$ be any coarse quotient map for $d_R(S)$ with
+bounded cocycle $\sigma$, let $\nu \in \mathcal{M}(G)$ be any left-invariant mean, and let $R$ be
+any GNS realization of $\nu$. Then $\sigma$ is not an exact $1$-coboundary in $R$.
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that there exists $\xi \in R.H$ with
+$R.\mathrm{embed}(\sigma(s)) = \xi - R.\mathrm{act}(s)\,\xi$ for all $s \in G$. Let $K > 0$ be the
+coarse-quotient defect of $q$.
+
+First, isolate a single-step escape radius that depends \emph{only} on $(q, K)$: set $R_1 = K + 2 > 0$,
+let $T_1 > 0$ be the associated coarse-quotient parameter, and put $L = \max(1, \lceil T_1 \rceil)
+\in \mathbb{N}$. For every $x \in G$, applying the openness clause at $r = q(x) + R_1$ produces
+$y \in G$ with $d_R(x, y) \le L$ and $q(y) \ge q(x) + R_1 - K = q(x) + 2$, i.e., an element
+$g = y x^{-1}$ with $|g|_S \le L$ and $q(g x) - q(x) \ge 2$. Iterating this choice $N$ times gives,
+for every $N \ge 1$ and every $x \in G$, an element $h \in G$ with $|h|_S \le N L$ and
+$q(h x) - q(x) \ge 2 N$. Notice that for every $r \in \mathbb{N}$ the ball $B_S(r) =
+\{g \in G : |g|_S \le r\}$ is a finite set (since every finite subset has cardinality at most
+$\lfloor C(r + 1)^2 \rfloor$) satisfying $|B_S(r)| \le C(r + 1)^2$.
+
+Next, choose $\delta > 0$ small enough that $16 C L^2 \delta^2 < 1/4$, and by density of
+$R.\mathrm{embed}(\ell^\infty(G))$ in $R.H$ select $f \in \ell^\infty(G)$ with
+$\|R.\mathrm{embed}(f) - \xi\| < \delta$. For every $s \in G$, the bounded cocycle defect
+$\Delta(s) = \sigma(s) - (f - s \cdot f) \in \ell^\infty(G)$ takes values
+$\Delta(s)(x) = (q(x) - q(s^{-1} x)) - (f(x) - f(s^{-1} x))$ and satisfies
+\[
+\nu\bigl(\Delta(s)^2\bigr) = \|R.\mathrm{embed}(\Delta(s))\|^2
+= \|(\xi - R.\mathrm{embed}(f)) - R.\mathrm{act}(s)(\xi - R.\mathrm{embed}(f))\|^2
+\le (2\delta)^2 = 4\delta^2.
+\]
+
+Finally, choose $N \in \mathbb{N}$ with $N \ge 1$ \emph{after} $f$ so that $N > 2\|f\|_\infty$ and
+$N L + 1 \le 2 N L$. For every $x \in G$, the $N$-fold escape witness $h \in B_S(N L)$ has
+$h^{-1} \in B_S(N L)$ (by symmetry of $S$) and
+\[
+|\Delta(h^{-1})(x)| = \bigl|(q(x) - q(h x)) - (f(x) - f(h x))\bigr|
+\ge 2 N - 2\|f\|_\infty > N,
+\]
+whence $N^2 \le \sum_{u \in B_S(N L)} \Delta(u)(x)^2$ pointwise on $G$. Applying $\nu$ gives
+\[
+N^2 \le \sum_{u \in B_S(N L)} \nu\bigl(\Delta(u)^2\bigr)
+\le |B_S(N L)| \cdot 4\delta^2
+\le 4 C (N L + 1)^2 \delta^2
+\le 16 C L^2 \delta^2 N^2 < \frac{1}{4}\,N^2,
+\]
+a contradiction since $N \ge 1$.
+\end{proof}
+
+\subsection{Every finitely generated commutative group admits an extremal mean with $\nu \circ \sigma \neq 0$}
+
+\begin{theorem}[\leandecl{abelian\_exists\_extremal\_character\_nonzero}{8592}]\label{thm:7_2}
+Let $G$ be a commutative group with
+finite symmetric generating set $S$, and let $q : G \to \mathbb{R}$ be any coarse quotient map for
+$d_L(S)$ ($= d_R(S)$). Then $G$ is amenable, the $1$-cocycle $\sigma$ is automatically bounded, and
+there exists an extremal invariant mean $\nu \in \mathrm{ext}\,\mathcal{M}(G)$ such that
+$(\nu \circ \sigma)(s) \neq 0$ for some $s \in S$, and hence $\sigma$ is not a reduced
+$1$-coboundary in any GNS realization of $\nu$.
+\end{theorem}
+
+\begin{proof}
+Since $G$ is commutative, $x^{-1} y = y x^{-1}$, so $d_L(S) = d_R(S)$ and the bornological
+clause gives $|\sigma(s)(x)| \le T(|s|_S)$ for all $s, x \in G$ (fixing $T(1)$ for $s \in S$ and
+using the triangle inequality). Choose $K > 0$ from \texttt{IsCoarseQuotient}, set $R_1 = K + 1 > 0$, and
+let $T_1 > 0$ be the corresponding openness radius with $L = \max(1, \lceil T_1 \rceil) \in
+\mathbb{N}$. For every $x \in G$, applying the openness clause at $r = q(x) + R_1$ gives $y \in G$
+with $d_L(x, y) \le L$ and $q(y) - q(x) \ge R_1 - K = 1$. Writing $y = g x$ with $|g|_S \le L$ and
+iterating $N$ times from $x_0 = 1$ yields a sequence of elements $(x_N)_{N \ge 0}$ in $G$ such that
+$d_L(x_k, x_{k + 1}) \le L$ and $q(x_{k + 1}) - q(x_k) \ge 1$ for all $k \ge 0$, so
+\[
+q(x_N) - q(x_0) \ge N \qquad (\forall N \in \mathbb{N}).
+\]
+
+First, every finitely generated commutative group is amenable: enumerate $S = \{s_1, \dots, s_d\}$
+and perform classical commutative Markov--Kakutani / polynomial-box averaging along each generator
+in turn. Specifically, given any invariant mean $\mu$ for a subgroup (starting from the point
+evaluation $\delta_1 : f \mapsto f(1)$, which is positive and unital), for each $s \in S$ the
+Ces\`{a}ro averages $\mu_M^{(s)}(f) = \frac{1}{M} \sum_{j = 0}^{M - 1} \mu(s^j \cdot f)$ ($M \ge 1$)
+have a weak-$*$ cluster point $\mu'$ that is positive, unital, invariant under $s$ (since
+$|\mu_M^{(s)}(s \cdot f) - \mu_M^{(s)}(f)| \le \frac{2}{M}\|f\|_\infty \to 0$), and \emph{preserves
+invariance under every element $t \in G$ under which $\mu$ was already invariant} because
+$t s^j = s^j t$ in the commutative group $G$. Inducting over the finite set $S$ yields an invariant
+mean $\mu_{\mathrm{base}} \in \mathcal{M}(G)$.
+
+Now combine the escaping sequence $(x_N)$ with a sublinear cocycle-averaging argument to extract an
+invariant mean and a generator $s \in S$ with nonzero pairing. First note that $S$ is nonempty
+(since $q(x_1) - q(x_0) \ge 1$ forces $x_1 \neq x_0$), and enumerate $S = \{s_1, \dots, s_d\}$,
+giving the surjective homomorphism $\Phi : \mathbb{Z}^d \to G$, $\Phi(n_1, \dots, n_d) =
+s_1^{n_1} \cdots s_d^{n_d}$, with $\Phi(n) = g$ realizable using $\|n\|_1 = \sum_{i = 1}^d |n_i| =
+|g|_S$ for every $g \in G$. Suppose for contradiction that $(\mu \circ \sigma)(s) = 0$ for \emph{every}
+$\mu \in \mathcal{M}(G)$ and \emph{every} $s \in S$. Fix $s \in S$: if for some $\varepsilon_0 > 0$ and
+arbitrarily large $m \ge 1$ there existed $y_m \in G$ with $|\frac{1}{m}(q(s^m y_m) - q(y_m))| \ge
+\varepsilon_0$, note the telescoping identity
+\[
+\frac{1}{m}\bigl(q(s^m y_m) - q(y_m)\bigr)
+= \frac{1}{m} \sum_{j = 1}^{m} \sigma(s)(s^j y_m) = \lambda_m(\sigma(s)),
+\]
+where $\lambda_m(f) = \frac{1}{m} \sum_{j = 1}^{m} f(s^j y_m)$ is positive, unital, and
+asymptotically $s$-invariant ($|\lambda_m(s \cdot f) - \lambda_m(f)| \le \frac{2}{m}\|f\|_\infty
+\to 0$). A weak-$*$ cluster point $\lambda_\infty$ of $(\lambda_m)$ is positive, unital,
+$s$-invariant, and satisfies $|\lambda_\infty(\sigma(s))| \ge \varepsilon_0$. Now average
+$\lambda_\infty$ successively over the remaining generators $t \in S$ via Ces\`{a}ro means as above:
+for \emph{every} $t \in G$, the cocycle identity and $st = ts$ give
+\[
+t \cdot \sigma(s) - \sigma(s) = \sigma(s t) - \sigma(t) - \sigma(s)
+= \sigma(t s) - \sigma(t) - \sigma(s) = s \cdot \sigma(t) - \sigma(t),
+\]
+so because $\lambda_\infty$ is $s$-invariant, $\lambda_\infty(t \cdot \sigma(s)) =
+\lambda_\infty(\sigma(s))$ for \emph{every} $t \in G$ already. Consequently, each successive Ces\`{a}ro
+averaging and weak-$*$ limit preserves the exact value $\lambda_\infty(\sigma(s))$, yielding a
+fully $G$-invariant mean $\mu \in \mathcal{M}(G)$ with $|\mu(\sigma(s))| =
+|\lambda_\infty(\sigma(s))| \ge \varepsilon_0 > 0$, contradiction.
+
+Thus, for each $i \in \{1, \dots, d\}$ and every $\eta > 0$, there exists $m_i(\eta) \in \mathbb{N}$
+such that $|q(s_i^{\pm m} y) - q(y)| \le \eta m$ for all $m \ge m_i(\eta)$ and all $y \in G$; with
+$M_0 = \max_{1 \le i \le d} m_i(\eta)$ and single-step Lipschitz constant $C_1 = \max_{s \in S}
+\|\sigma(s)\|_\infty$, we get the \emph{uniform all-$m$ bound}
+\[
+|q(s_i^k y) - q(y)| \le \eta |k| + C_1 M_0 \qquad (\forall k \in \mathbb{Z},\ \forall y \in G,\
+\forall 1 \le i \le d).
+\]
+Summing over $i = 1, \dots, d$ along $\Phi(n_1, \dots, n_d) = s_1^{n_1} \cdots s_d^{n_d}$ yields
+\[
+|q(\Phi(n)\,x) - q(x)| \le \eta\,\|n\|_1 + d C_1 M_0 \qquad (\forall n \in \mathbb{Z}^d,\
+\forall x \in G).
+\]
+Apply this to $x = x_0$ and $\Phi(n) = x_N x_0^{-1}$, choosing $n \in \mathbb{Z}^d$ with
+$\|n\|_1 = |x_N x_0^{-1}|_S \le N L$ and taking $\eta = \frac{1}{2 L}$: for every $N \ge 1$,
+\[
+N \le q(x_N) - q(x_0) \le \frac{1}{2 L}\,(N L) + d C_1 M_0 = \frac{N}{2} + d C_1 M_0,
+\]
+a contradiction for $N > 2 d C_1 M_0$.
+
+Hence there exist $\mu_0 \in \mathcal{M}(G)$ and $s \in S$ with $\mu_0(\sigma(s)) \neq 0$. Since
+the continuous linear functional $\mu \mapsto \mu(\sigma(s))$ is not identically zero on the
+weak-$*$ compact convex set $\mathcal{M}(G)$, by the Krein--Milman theorem \cite{KM40} it cannot vanish
+on all of $\mathrm{ext}\,\mathcal{M}(G)$ (explicitly, choosing a sign $\epsilon \in \{+1, -1\}$ with
+$c_0 = \epsilon\,\mu_0(\sigma(s)) > 0$, the weak-$*$ compact set $\mathcal{M}(G)$ attains the
+supremum $c^* = \sup_{\mu \in \mathcal{M}(G)} \epsilon\,\mu(\sigma(s)) \ge c_0 > 0$ on a nonempty
+weak-$*$ compact exposed face, whose extreme point $\nu$ belongs to $\mathrm{ext}\,\mathcal{M}(G)$
+and satisfies $|\nu(\sigma(s))| = c^* > 0$). Finally, Theorem 2.2(3) implies $\sigma$ is not a
+reduced $1$-coboundary in any GNS realization of $\nu$.
+\end{proof}
+
+\subsection{Universal nonvanishing on $\mathbb{Z}$ for all invariant means}
+
+Notice that even on $G = \mathbb{Z}^2$, Theorem 7.2 cannot be strengthened from \emph{some} extremal
+mean to \emph{all} invariant means: for the genuine coarse quotient map $q : \mathbb{Z}^2 \to \mathbb{R}$
+defined by $q(m, n) = |m| - |n|$, invariant means concentrated in the open quadrants $\{m > 0,\ n > 0\}$ and $\{m < 0,\ n < 0\}$ achieve $\nu \circ \sigma = (1, -1)$ and $\nu \circ \sigma = (-1, 1)$, respectively, so their equal-weight convex combination is an invariant mean with $\nu \circ \sigma = (0, 0)$, showing that extremality cannot be dropped in rank at least $2$. In rank $1$, by contrast, a discrete coarse-monotonicity argument forces $(\nu \circ \sigma)(1) \neq 0$ for \emph{every} invariant mean $\nu \in \mathcal{M}(\mathbb{Z})$, without requiring extremality.
+
+\begin{theorem}[\leandecl{int\_forall\_mean\_character\_nonzero}{8605}]\label{thm:7_3}
+Equip $G = \mathbb{Z}$ (written
+multiplicatively as \texttt{Multiplicative} applied to $\mathbb{Z}$) with the symmetric generating set $S = \{+1, -1\}$. For
+every coarse quotient map $q : \mathbb{Z} \to \mathbb{R}$, the cocycle $\sigma$ is bounded, and for
+every invariant mean $\nu \in \mathcal{M}(\mathbb{Z})$ one has $(\nu \circ \sigma)(1) \neq 0$ and
+$\sigma$ is not a reduced $1$-coboundary in any GNS realization of $\nu$.
+\end{theorem}
+
+\begin{proof}
+Let $K > 0$ be the coarse-quotient defect of $q$, and let $C_1 = T(1) > 0$ be the
+unit-step Lipschitz constant: $|q(n + 1) - q(n)| \le C_1$ for all $n \in \mathbb{Z}$, so
+$\sigma(1)(n) = q(n) - q(n - 1)$ is bounded by $C_1$. Set $R_1 = K + 1 > 0$, let $T_1 > 0$ be the
+associated openness radius, and put $L = \max(1, \lceil T_1 \rceil) \in \mathbb{N}$. For every
+$n \in \mathbb{Z}$, applying openness at $r_\pm = q(n) \pm R_1$ produces integers
+$u_+(n), u_-(n) \in [n - L, n + L]$ such that
+\[
+q(u_+(n)) \ge q(n) + 1, \qquad q(u_-(n)) \le q(n) - 1.
+\]
+Set $M = L C_1 + 1 > C_1 + 1$. Then $q$ admits neither a local maximum nor a local minimum across
+any window of radius $L$:
+
+\begin{itemize}[leftmargin=1.8em]
+\item For every $n \in \mathbb{Z}$, neither the maximum nor the minimum of $q$ on $[n - L, n + L]$ can
+be attained at $n$ (since $q(u_-(n)) < q(n) < q(u_+(n))$).
+\item Consequently, on any finite interval $[A, B] \subseteq \mathbb{Z}$ with $A \le B$, the maximizer
+$n_{\max}$ and minimizer $n_{\min}$ of $q$ on $[A, B]$ must lie in the boundary zones
+$[A, A + L - 1] \cup [B - L + 1, B]$ (when $B - A < 2 L$ this union is all of $[A, B]$; when
+$B - A \ge 2 L$ an interior point $n \in [A + L, B - L]$ has $[n - L, n + L] \subseteq [A, B]$).
+Since $|q(x) - q(A)| \le L C_1 < M$ on $[A, A + L - 1]$ and $|q(x) - q(B)| \le L C_1 < M$ on
+$[B - L + 1, B]$, we obtain:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{(Two-sided endpoint control)} for every $A \le x \le B$ in $\mathbb{Z}$,
+\[
+     \min(q(A), q(B)) - M \le q(x) \le \max(q(A), q(B)) + M;
+     \]
+\item \emph{(Uniform linear separation at scale $N_0$)} let $T_3 > 0$ be the openness radius for
+$R_3 = K + 3 M > 0$, and put $N_0 = \max(2 L, \lceil T_3 \rceil) \ge 1$. For every $n \in
+     \mathbb{Z}$, we have $|q(n + N_0) - q(n)| \ge M + 1$. Indeed, if $|q(n + N_0) - q(n)| < M + 1$,
+then (1) on $[n, n + N_0]$ gives $|q(x) - q(n)| < 2 M + 1 < 3 M$ for all $x \in [n, n + N_0]$.
+Choosing $y_+, y_- \in [n - N_0, n + N_0]$ with $q(y_+) \ge q(n) + 3 M$ and $q(y_-) \le q(n) -
+     3 M$, both $y_+$ and $y_-$ must therefore lie in $[n - N_0, n - 1]$. If $y_- < y_+ < n$, then
+(1) on $[y_-, n]$ yields $q(y_+) \le \max(q(y_-), q(n)) + M = q(n) + M$, contradicting
+$q(y_+) \ge q(n) + 3 M$; if $y_+ < y_- < n$, then (1) on $[y_+, n]$ yields $q(y_-) \ge
+     \min(q(y_+), q(n)) - M = q(n) - M$, contradicting $q(y_-) \le q(n) - 3 M$ (and $y_+ \neq y_-$
+since $M > 0$).
+\item \emph{(Consistent global orientation)} the sign of $q(n + N_0) - q(n)$ is independent of $n \in
+     \mathbb{Z}$: if $q(n + N_0) - q(n) \ge M + 1$ while $q(n + 1 + N_0) - q(n + 1) \le -(M + 1)$,
+then
+\[
+     q(n + 1 + N_0) - q(n + N_0) \le -2(M + 1) + \bigl(q(n + 1) - q(n)\bigr)
+     \le -2 M - 2 + C_1 < -C_1,
+     \]
+contradicting $|q(n + 1 + N_0) - q(n + N_0)| \le C_1$, and symmetrically for the opposite sign
+flip. By induction in both directions from $n = 0$, either $q(n + N_0) - q(n) \ge 1$ for all
+$n \in \mathbb{Z}$, or $q(n + N_0) - q(n) \le -1$ for all $n \in \mathbb{Z}$.
+\end{enumerate}
+\end{itemize}
+
+Now take \emph{any} $\nu \in \mathcal{M}(\mathbb{Z})$ and notice the telescoping identity
+\[
+q(n) - q(n - N_0) = \sum_{j = 0}^{N_0 - 1} \sigma(1)(n - j)
+= \sum_{j = 0}^{N_0 - 1} (j \cdot \sigma(1))(n) \qquad (\forall n \in \mathbb{Z}).
+\]
+Applying $\nu$ and using $\nu(j \cdot \sigma(1)) = \nu(\sigma(1))$ gives, by positivity and
+unitality of $\nu$, either $N_0\,(\nu \circ \sigma)(1) \ge \nu(\mathbf{1}) = 1$ (in the increasing
+case) or $N_0\,(\nu \circ \sigma)(1) \le -\nu(\mathbf{1}) = -1$ (in the decreasing case). In both
+cases $|(\nu \circ \sigma)(1)| \ge 1 / N_0 > 0$, and Theorem 2.2(3) concludes that $\sigma$ is not
+a reduced $1$-coboundary in any GNS realization of $\nu$. (Applying Theorem 7.3 to the identity map
+$q(n) = n$ also confirms non-vacuity of all definitions in Ozawa's problem.)
+\end{proof}
+
+\section{Formalization Architecture and Verification Summary}\label{sec:lean}
+
+All results are formalized in the $8{,}620$-line Lean~4 module
+\texttt{Mathoverflow474505.lean} in namespace \texttt{Mathoverflow474505},
+importing four files from Mathlib:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \texttt{Mathlib.Analysis.Convex.KreinMilman} (the Krein--Milman theorem in
+  locally convex spaces);
+\item \texttt{Mathlib.Analysis.InnerProductSpace.Completion} (uniform completion
+  of real inner product spaces for constructing $L^2(\nu)$);
+\item \texttt{Mathlib.Analysis.Normed.Lp.lpSpace} (the real Banach space
+  $\ell^\infty(G) = \ell^p(G, \top)$);
+\item \texttt{Mathlib.Analysis.Normed.Module.WeakDual} (the weak-$*$ topology and
+  Banach--Alaoglu compactness of the closed unit ball in $\ell^\infty(G)^*$).
+\end{enumerate}
+
+All exported definitions are tactic-free and reference no private declarations;
+all auxiliary lemmas are marked \texttt{private}; no \texttt{sorry},
+\texttt{decide}, \texttt{native\_decide}, custom axioms, or heartbeat overrides
+are used; and every one of the eleven exported theorems listed in
+Table~\ref{tab:lean} depends only on the standard Lean~4 axioms
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\begin{table}[htbp]
+\centering
+\caption{Principal definitions and exported theorems in \texttt{Mathoverflow474505.lean}.}\label{tab:lean}
+\footnotesize
+\begin{tabular}{@{}llr@{}}
+\toprule
+Concept / result & Declaration in \texttt{Mathoverflow474505} & Line \\
+\midrule
+Word metrics and coarse quotients & \texttt{IsSymmGenSet}, \texttt{IsCoarseQuotient} & \texttt{\#L79} \\
+$\ell^\infty(G)$ and extremal means & \texttt{BoundedFunc}, \texttt{IsInvariantMean}, \texttt{IsExtremalMean} & \texttt{\#L104} \\
+Bounded cocycle and character & \texttt{IsCocycleBounded}, \texttt{coarseCocycle}, \texttt{meanCharacter} & \texttt{\#L141} \\
+GNS space and $H^1$, $\overline{H}^1$ & \texttt{GNSRepresentation}, \texttt{IsReducedCoboundaryInGNS} & \texttt{\#L160} \\
+Lamplighter folding quotient & \texttt{driftStep}, \texttt{Lamplighter}, \texttt{lampQuotient} & \texttt{\#L203} \\
+Two-layer wreath products & \texttt{DoubleWreath}, \texttt{TorsionFreeDoubleWreath} & \texttt{\#L304} \\
+$D_\infty \times D_\infty$ and quadratic growth & \texttt{InfDihedral}, \texttt{DihedralProd}, \texttt{HasQuadraticGrowth} & \texttt{\#L365} \\
+\midrule
+Theorem~2.1 (GNS existence/uniqueness) & \texttt{gnsRepresentation\_nonempty\_and\_unique} & \texttt{\#L8266} \\
+Theorem~2.2 ($\nu \circ \sigma \neq 0 \Rightarrow \overline{H}^1 \neq 0$) & \texttt{character\_nonzero\_implies\_reduced\_nonzero} & \texttt{\#L8287} \\
+Theorem~3.4 ($(\mathbb{Z}/3\mathbb{Z}) \wr \mathbb{Z}$ disproof) & \texttt{mathoverflow\_474505} & \texttt{\#L8310} \\
+Theorem~5.1 (simultaneous $d_L$/$d_R$) & \texttt{mathoverflow\_474505\_simultaneous\_left\_right} & \texttt{\#L8363} \\
+Theorem~5.2 (torsion-free $(\mathbb{Z} \times \mathbb{Z}) \wr \mathbb{Z}$) & \texttt{mathoverflow\_474505\_torsionFree} & \texttt{\#L8400} \\
+Theorem~5.3 (universal negation) & \texttt{not\_mathoverflow\_474505} & \texttt{\#L8493} \\
+Theorem~4.1 (law and trichotomy) & \texttt{lamplighter\_invariantMean\_law\_and\_trichotomy} & \texttt{\#L8512} \\
+Theorem~6.1 ($D_\infty \times D_\infty$ separation) & \texttt{dihedralProd\_universal\_separation} & \texttt{\#L8562} \\
+Theorem~7.1 (quadratic growth $H^1 \neq 0$) & \texttt{quadraticGrowth\_unreduced\_cohomology\_nonzero} & \texttt{\#L8581} \\
+Theorem~7.2 (commutative groups) & \texttt{abelian\_exists\_extremal\_character\_nonzero} & \texttt{\#L8592} \\
+Theorem~7.3 ($\mathbb{Z}$ universal $\nu \circ \sigma \neq 0$) & \texttt{int\_forall\_mean\_character\_nonzero} & \texttt{\#L8605} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{BJLPS99}
+S.~Bates, W.~B.~Johnson, J.~Lindenstrauss, D.~Preiss, and G.~Schechtman,
+  \emph{Affine approximation of Lipschitz functions and nonlinear quotients},
+  Geom.\ Funct.\ Anal.\ \textbf{9} (1999), no.~6, 1092--1127,
+  \href{https://doi.org/10.1007/s000390050108}{doi:10.1007/s000390050108}.
+
+\bibitem{BHV08}
+B.~Bekka, P.~de~la~Harpe, and A.~Valette, \emph{Kazhdan's Property (T)}, New
+  Mathematical Monographs, vol.~11, Cambridge Univ.\ Press, Cambridge, 2008,
+  \href{https://doi.org/10.1017/CBO9780511542749}{doi:10.1017/CBO9780511542749}.
+
+\bibitem{Day57}
+M.~M.~Day, \emph{Amenable semigroups}, Illinois J.\ Math.\ \textbf{1} (1957),
+  no.~4, 509--544,
+  \href{https://doi.org/10.1215/ijm/1255380675}{doi:10.1215/ijm/1255380675}.
+
+\bibitem{Fol55}
+E.~F{\o}lner, \emph{On groups with full Banach mean value}, Math.\ Scand.\
+  \textbf{3} (1955), 243--254,
+  \href{https://doi.org/10.7146/math.scand.a-10442}{doi:10.7146/math.scand.a-10442}.
+
+\bibitem{KM40}
+M.~Krein and D.~Milman, \emph{On extreme points of regular convex sets}, Studia
+  Math.\ \textbf{9} (1940), no.~1, 133--138,
+  \href{https://doi.org/10.4064/sm-9-1-133-138}{doi:10.4064/sm-9-1-133-138}.
+
+\bibitem{Oza21}
+N.~Ozawa (MathOverflow user \texttt{Narutaka OZAWA}), \emph{Coarse quotient
+  maps}, MathOverflow question 403988, September~15, 2021,
+  \url{https://mathoverflow.net/questions/403988}.
+
+\bibitem{Oza24}
+N.~Ozawa (MathOverflow user \texttt{Narutaka OZAWA}), \emph{Additive characters
+  from coarse quotient maps}, MathOverflow question 474505, July~5, 2024,
+  \url{https://mathoverflow.net/questions/474505}.
+
+\bibitem{Roe03}
+J.~Roe, \emph{Lectures on Coarse Geometry}, University Lecture Series, vol.~31,
+  Amer.\ Math.\ Soc., Providence, RI, 2003,
+  \href{https://doi.org/10.1090/ulect/031}{doi:10.1090/ulect/031}.
+
+\bibitem{Sha04}
+Y.~Shalom, \emph{Harmonic analysis, cohomology, and the large-scale geometry of
+  amenable groups}, Acta Math.\ \textbf{192} (2004), no.~2, 119--185,
+  \href{https://doi.org/10.1007/BF02392739}{doi:10.1007/BF02392739}.
+
+\bibitem{VN29}
+J.~von~Neumann, \emph{Zur allgemeinen Theorie des Ma{\ss}es}, Fund.\ Math.\
+  \textbf{13} (1929), 73--116,
+  \href{https://doi.org/10.4064/fm-13-1-73-116}{doi:10.4064/fm-13-1-73-116}.
+
+\bibitem{Zha15}
+S.~Zhang, \emph{Coarse quotient mappings between metric spaces}, Israel J.\
+  Math.\ \textbf{207} (2015), no.~2, 961--979,
+  \href{https://doi.org/10.1007/s11856-015-1168-6}{doi:10.1007/s11856-015-1168-6}.
+
+\end{thebibliography}
+
+\end{document}

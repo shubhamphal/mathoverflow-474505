@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow474505.gnsRepresentation_nonempty_and_unique",
+    "Mathoverflow474505.character_nonzero_implies_reduced_nonzero",
+    "Mathoverflow474505.mathoverflow_474505",
+    "Mathoverflow474505.mathoverflow_474505_simultaneous_left_right",
+    "Mathoverflow474505.mathoverflow_474505_torsionFree",
+    "Mathoverflow474505.not_mathoverflow_474505",
+    "Mathoverflow474505.lamplighter_invariantMean_law_and_trichotomy",
+    "Mathoverflow474505.dihedralProd_universal_separation",
+    "Mathoverflow474505.quadraticGrowth_unreduced_cohomology_nonzero",
+    "Mathoverflow474505.abelian_exists_extremal_character_nonzero",
+    "Mathoverflow474505.int_forall_mean_character_nonzero"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

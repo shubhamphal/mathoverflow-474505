@@ -1,0 +1,165 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Additive Characters and Reduced GNS Cohomology of Coarse Quotient Maps on Amenable Groups (MathOverflow 474505)"
+  description: >-
+    Self-contained Lean 4 negative resolution of both parts of MathOverflow
+    question 474505 (posed by Narutaka Ozawa on July 5, 2024), together with a
+    complete phase classification, a separation theorem, three positive
+    converses, and the companion AMS LaTeX paper in
+    paper/mathoverflow_474505.tex. On the 2-generated amenable lamplighter
+    group (Z/3Z) wr Z, a drift-toward-zero Bass-Serre folding map defines a
+    surjective 1-Lipschitz coarse quotient q : G -> R for the right-invariant
+    word metric whose bounded 1-cocycle sigma(s)(x) = q(x) - q(s^{-1} x) is
+    nontrivial in H^1(G, l^infty(G)) yet becomes an exact 1-coboundary in the
+    GNS Hilbert space L^2(nu) (with zero-mean primitive of norm 2,
+    ||sigma(t)||^2 = 8/9, and additive character nu o sigma = 0) for an
+    extremal left-invariant mean nu. Coupling two lamp layers yields
+    simultaneous left- and right-word-metric counterexamples on
+    (Z/3Z x Z/3Z) wr Z and on the torsion-free group (Z x Z) wr Z. Also proves
+    the stationary fiber law and three-phase trichotomy of extremal
+    left-invariant means on ((Z/3Z) wr Z, q), universal separation of parts (1)
+    and (2) on D_infty x D_infty, and positive converses for groups of at most
+    quadratic growth, finitely generated commutative groups, and Z.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.GR", "math.FA", "math.MG"]
+  msc2020: ["20F65", "43A07", "20J06", "46L89", "51F30"]
+
+sources:
+  - title: "Additive Characters and Reduced GNS Cohomology of Coarse Quotient Maps on Amenable Groups"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_474505.tex"
+    relationship: "other"
+    note: "Original negative resolution of both parts of MathOverflow question 474505 via drift-toward-zero Bass-Serre folding maps on (Z/3Z) wr Z, (Z/3Z x Z/3Z) wr Z, and torsion-free (Z x Z) wr Z, together with the extremal-mean three-phase trichotomy, universal separation on D_infty x D_infty, and positive converses for quadratic growth, commutative groups, and Z; formalized in Mathoverflow474505.lean with AMS paper paper/mathoverflow_474505.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Additive characters from coarse quotient maps"
+    authors:
+      - "Narutaka Ozawa"
+    type: "website"
+    location: "https://mathoverflow.net/questions/474505"
+    relationship: "background"
+    note: "Source MathOverflow question 474505 (asked July 5, 2024 by Narutaka OZAWA), asking whether for every finitely generated amenable group G, every coarse quotient map q : G -> R with bounded 1-cocycle sigma : G -> l^infty(G), and every extremal left-invariant mean nu on l^infty(G), (1) sigma defines a nonzero class in reduced cohomology of the GNS representation L^2(nu) and (2) the additive character nu o sigma : G -> R is nonzero."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete proof of all eleven exported theorems in namespace
+    Mathoverflow474505: GNS existence, isometric uniqueness, and cohomological
+    invariance (gnsRepresentation_nonempty_and_unique); additivity of nu o sigma
+    and implication nu o sigma != 0 => reduced H^1 != 0
+    (character_nonzero_implies_reduced_nonzero); negative resolution of (1) and
+    (2) on (Z/3Z) wr Z with exact L^2(nu)-coboundary of zero-mean norm 2 and
+    ||sigma(t)||^2 = 8/9 (mathoverflow_474505); simultaneous left/right
+    word-metric counterexamples on (Z/3Z x Z/3Z) wr Z
+    (mathoverflow_474505_simultaneous_left_right), on torsion-free
+    (Z x Z) wr Z (mathoverflow_474505_torsionFree), and simultaneous universal
+    negation for leftWordDist and rightWordDist (not_mathoverflow_474505);
+    stationary fiber law and nonempty three-phase trichotomy of extremal means
+    on (Z/3Z) wr Z (lamplighter_invariantMean_law_and_trichotomy); universal
+    separation on D_infty x D_infty across all left-invariant means
+    (dihedralProd_universal_separation); and positive converses for groups of
+    at most quadratic growth (quadraticGrowth_unreduced_cohomology_nonzero),
+    finitely generated commutative groups
+    (abelian_exists_extremal_character_nonzero), and Z
+    (int_forall_mean_character_nonzero).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing proof construction, Lean 4 formalization against Mathlib, kernel and axiom verification, comparator checking, and AMS paper preparation."
+      scope: "Original counterexamples, proofs, Lean 4 formalization, and manuscript drafting."
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel with strict Mathlib standard linting and official leanprover/comparator across all eleven exported theorems (zero sorry, zero decide or native_decide, zero maxHeartbeats overrides, standard axioms propext, Classical.choice, and Quot.sound), statement-fidelity and non-vacuity audit against MathOverflow question 474505, independent exact verification of the stationary fiber law, zero-mean coboundary primitive norm, cocycle L^2 norm, and Lyapunov drift inequalities, and declaration-level alignment check against paper/mathoverflow_474505.tex."
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - path: "Mathoverflow474505.lean"
+    description: "Self-contained formalization of the counterexamples, phase classification, separation theorem, and positive converses for MathOverflow question 474505."
+  - path: "Challenge.lean"
+    description: "Challenge interface containing all exported definitions and the eleven theorem statements for leanprover/comparator."
+  - path: "Solution.lean"
+    description: "Solution module importing Mathoverflow474505 for comparator verification."
+
+alignment:
+  definitions: "matched"
+  statements:
+    - source: "Theorem 2.1 (paper/mathoverflow_474505.tex); existence, isometric uniqueness, and cohomological invariance of the GNS representation L^2(nu)"
+      lean: "Mathoverflow474505.gnsRepresentation_nonempty_and_unique"
+      module: "Mathoverflow474505"
+      status: "proved"
+      note: "Proves nonemptiness of GNSRepresentation nu and uniqueness up to G-equivariant surjective linear isometry preserving exact and reduced 1-coboundaries."
+    - source: "Theorem 2.2 (paper/mathoverflow_474505.tex); additivity of nu o sigma and nonvanishing of reduced H^1 when nu o sigma != 0"
+      lean: "Mathoverflow474505.character_nonzero_implies_reduced_nonzero"
+      module: "Mathoverflow474505"
+      status: "proved"
+      note: "Proves nu o sigma is a group homomorphism, |(nu o sigma)(s)| <= ||embed(sigma(s)) - (xi - act(s) xi)||, and nu o sigma != 0 implies sigma is not a reduced 1-coboundary."
+    - source: "Theorem 3.4 (paper/mathoverflow_474505.tex); negative resolution of MathOverflow 474505 on (Z/3Z) wr Z"
+      lean: "Mathoverflow474505.mathoverflow_474505"
+      module: "Mathoverflow474505"
+      status: "proved"
+      note: "Proves (Z/3Z) wr Z with its 4-element symmetric generating set is amenable, lampQuotient is a right-metric coarse quotient with bounded non-coboundary cocycle in l^infty, and admits an extremal mean nu where nu o sigma = 0, ||sigma(t)||^2 = 8/9, and sigma is an exact L^2(nu)-coboundary of a zero-mean primitive of norm 2."
+    - source: "Theorem 5.1 (paper/mathoverflow_474505.tex); simultaneous left- and right-word-metric disproof on (Z/3Z x Z/3Z) wr Z"
+      lean: "Mathoverflow474505.mathoverflow_474505_simultaneous_left_right"
+      module: "Mathoverflow474505"
+      status: "proved"
+      note: "Proves doubleLampQuotient on (Z/3Z x Z/3Z) wr Z is simultaneously a coarse quotient for leftWordDist and rightWordDist with bounded l^infty-nontrivial cocycle collapsing to an exact L^2(nu)-coboundary with nu o sigma = 0 and ||sigma(t)||^2 = 8/9 for an extremal mean nu."
+    - source: "Theorem 5.2 (paper/mathoverflow_474505.tex); torsion-free simultaneous left/right counterexample on (Z x Z) wr Z"
+      lean: "Mathoverflow474505.mathoverflow_474505_torsionFree"
+      module: "Mathoverflow474505"
+      status: "proved"
+      note: "Proves (Z x Z) wr Z is torsion-free, 3-generated, and amenable, and torsionFreeQuotient refutes both parts of MathOverflow 474505 simultaneously for leftWordDist and rightWordDist while admitting a nonzero homomorphism to R."
+    - source: "Theorem 5.3 (paper/mathoverflow_474505.tex); universal negation of MathOverflow 474505 for left and right word metrics"
+      lean: "Mathoverflow474505.not_mathoverflow_474505"
+      module: "Mathoverflow474505"
+      status: "proved"
+      note: "Disproves the universally quantified statement of MathOverflow 474505 for both leftWordDist and rightWordDist."
+    - source: "Theorem 4.1 (paper/mathoverflow_474505.tex); stationary fiber law and three-phase trichotomy of extremal invariant means on (Z/3Z) wr Z"
+      lean: "Mathoverflow474505.lamplighter_invariantMean_law_and_trichotomy"
+      module: "Mathoverflow474505"
+      status: "proved"
+      note: "Establishes nu(1_{q=m}) = 2^{-|m|} p_0, 3 p_0 + r_+ + r_- = 1, (nu o sigma)(t) = (r_+ - r_-)/3, the three-phase trichotomy of extremal means, and existence of extremal means realizing each phase."
+    - source: "Theorem 6.1 (paper/mathoverflow_474505.tex); universal separation of reduced H^1 and nu o sigma on D_infty x D_infty"
+      lean: "Mathoverflow474505.dihedralProd_universal_separation"
+      module: "Mathoverflow474505"
+      status: "proved"
+      note: "Proves D_infty x D_infty has quadratic growth, dihedralQuotient is a simultaneous left/right coarse quotient, and for every left-invariant mean nu one has nu o sigma = 0 while sigma is not a reduced 1-coboundary in L^2(nu)."
+    - source: "Theorem 7.1 (paper/mathoverflow_474505.tex); nonvanishing of unreduced H^1(G, L^2(nu)) in at most quadratic growth"
+      lean: "Mathoverflow474505.quadraticGrowth_unreduced_cohomology_nonzero"
+      module: "Mathoverflow474505"
+      status: "proved"
+      note: "Proves that on any finitely generated group of at most quadratic word-ball growth, every right-metric coarse quotient cocycle is non-coboundary in L^2(nu) for every left-invariant mean nu."
+    - source: "Theorem 7.2 (paper/mathoverflow_474505.tex); existence of an extremal invariant mean with nu o sigma != 0 on commutative groups"
+      lean: "Mathoverflow474505.abelian_exists_extremal_character_nonzero"
+      module: "Mathoverflow474505"
+      status: "proved"
+      note: "Proves that every finitely generated commutative group and every coarse quotient map q : G -> R admit an extremal invariant mean nu with nu o sigma != 0 and nonvanishing reduced cohomology class."
+    - source: "Theorem 7.3 (paper/mathoverflow_474505.tex); universal nonvanishing of (nu o sigma)(1) on Z"
+      lean: "Mathoverflow474505.int_forall_mean_character_nonzero"
+      module: "Mathoverflow474505"
+      status: "proved"
+      note: "Proves that for every coarse quotient map q : Z -> R and every invariant mean nu on l^infty(Z), (nu o sigma)(1) != 0 and sigma is not a reduced 1-coboundary in L^2(nu)."
